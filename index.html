@@ -2,20 +2,24 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checklist Didáctica de Revisión TIC - FRIOCOSTA</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Portal del Pasante TIC - FRIOCOSTA</title>
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com/3.4.17" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11/dist/index.global.js';document.head.appendChild(s)"></script>
     <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
     <!-- SheetJS (xlsx) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+        
+        /* Estilos base y fallback en caso de no cargar CDN */
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
             background-color: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
         }
         .mono {
             font-family: 'JetBrains Mono', monospace;
@@ -27,15 +31,105 @@
             background-color: #003399;
             border-color: #003399;
         }
-    </style>
+        /* Fallbacks de layout */
+        input, select, textarea {
+            border: 1px solid #cbd5e1;
+            outline: none;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #003399;
+            box-shadow: 0 0 0 2px rgba(0, 51, 153, 0.2);
+        }
+        .tab-btn.active {
+            border-bottom: 2px solid #003399;
+            color: #003399;
+            font-weight: 700;
+        }
+    
+/* ===== Mejoras: animaciones y organización ===== */
+:root{--hh:110px}
+html{scroll-behavior:smooth}
+body{padding-bottom:calc(4rem + env(safe-area-inset-bottom,0px))}
+header{padding-top:env(safe-area-inset-top,0px);transition:box-shadow .3s}
+header.scrolled{box-shadow:0 8px 24px -12px rgba(0,32,96,.25)}
+button{transition:transform .15s,background-color .2s,box-shadow .2s}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.tab-btn svg{transition:transform .25s}
+.tab-btn:hover svg{transform:translateY(-2px) scale(1.15)}
+.tab-btn{position:relative}
+.tab-btn.active{animation:tabPulse .4s}
+@keyframes tabPulse{0%{background:#dbeafe}100%{background:transparent}}
+/* Entrada orquestada al cambiar de pestaña */
+.enter>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* Banners animados */
+section>div[class*="from-"]{background-size:220% 220%;animation:flow 14s ease-in-out infinite}
+@keyframes flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+section>div[class*="from-"] .tracking-wider{animation:badgeIn .8s .3s both}
+@keyframes badgeIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+/* Tarjetas */
+.card-shadow{transition:transform .25s,box-shadow .25s}
+.card-shadow:hover{box-shadow:0 14px 30px -12px rgba(0,32,96,.22)}
+.stat{position:relative;overflow:hidden}
+.stat:hover{transform:translateY(-3px)}
+.stat .ico{transition:transform .4s}
+.stat:hover .ico{transform:rotate(-8deg) scale(1.15)}
+.stat-num{font-variant-numeric:tabular-nums}
+/* Progreso fijo */
+#progressCard{position:sticky;top:calc(var(--hh) + 8px);z-index:30;backdrop-filter:blur(8px);background:rgba(255,255,255,.92)}
+#progressBar{position:relative;overflow:hidden;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+#progressBar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:shine 2.2s infinite}
+@keyframes shine{to{transform:translateX(100%)}}
+/* Acordeón del checklist */
+.acc-head{cursor:pointer}
+.acc-arrow{transition:transform .3s}
+.acc-head[aria-expanded="false"] .acc-arrow{transform:rotate(-90deg)}
+.acc-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s ease}
+.acc-body>div{overflow:hidden}
+.acc-body.closed{grid-template-rows:0fr}
+.mini-bar{height:4px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.mini-bar i{display:block;height:100%;width:0;background:#10b981;transition:width .5s}
+/* Ítems */
+.item-done{border-color:#6ee7b7!important;background:linear-gradient(90deg,#ecfdf5,#f8fafc)!important}
+.item-done label{color:#047857}
+.checklist-input:checked{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.guide-open{animation:rise .3s both}
+/* Tablas y KB */
+tbody tr{animation:rowIn .4s both}
+@keyframes rowIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.row-out{animation:rowOut .35s forwards!important}
+@keyframes rowOut{to{opacity:0;transform:translateX(30px)}}
+.kb-item .kb-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s}
+.kb-item.open .kb-body{grid-template-rows:1fr}
+.kb-item .kb-body>div{overflow:hidden}
+.kb-item .kb-arrow{transition:transform .3s}
+.kb-item.open .kb-arrow{transform:rotate(180deg)}
+/* Modal y toast */
+#successModal:not(.hidden){animation:fade .25s}
+#successModal:not(.hidden)>div{animation:modalIn .4s cubic-bezier(.2,1.2,.3,1)}
+@keyframes fade{from{opacity:0}}
+@keyframes modalIn{from{opacity:0;transform:scale(.8) translateY(20px)}}
+#copyToast{bottom:calc(1.25rem + env(safe-area-inset-bottom,0px))}
+#copyToast.toast-in{animation:toastIn .4s cubic-bezier(.2,1.2,.3,1)}
+@keyframes toastIn{from{opacity:0;transform:translateY(30px) scale(.9)}}
+/* Subir y confeti */
+#toTop{position:fixed;right:1.25rem;bottom:calc(5rem + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:99px;background:#003399;color:#fff;border:0;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px -6px rgba(0,32,96,.5);opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .3s,transform .3s;z-index:40}
+#toTop.show{opacity:1;transform:none;pointer-events:auto}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall var(--d) linear forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.9}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 </head>
-<body class="min-h-screen pb-16">
+<body class="min-h-screen pb-16 text-slate-800">
 
     <!-- Header Corporativo -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <svg width="180" height="46" viewBox="0 0 240 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="170" height="42" viewBox="0 0 240 60" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="30" cy="30" r="26" fill="#003399"/>
                     <path d="M 18 18 H 36 V 25 H 25 V 32 H 33 V 38 H 25 V 44 H 18 Z" fill="white"/>
                     <path d="M 40 40 C 37 44 31 46 25 46 C 15 46 8 39 8 30 C 8 21 15 14 25 14 C 31 14 37 16 40 20 L 35 24 C 32 21 29 20 25 20 C 19 20 14 24 14 30 C 14 36 19 40 25 40 C 29 40 32 39 35 36 Z" fill="white"/>
@@ -43,101 +137,102 @@
                 </svg>
             </div>
             
-            <div class="flex items-center gap-3">
-                <button type="button" onclick="toggleQuickShortcuts()" class="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm">
-                    <i data-lucide="zap" class="w-4 h-4 text-amber-600"></i>
-                    <span>Comandos Rápidos</span>
-                </button>
-                <div class="flex items-center gap-2 bg-blue-50 text-blue-900 text-xs font-semibold px-3 py-1.5 rounded-full border border-blue-200">
-                    <i data-lucide="graduation-cap" class="w-4 h-4 text-blue-700"></i>
-                    <span>Programa de Formación & Soporte TIC</span>
-                </div>
+            <div class="flex items-center gap-2 bg-blue-50 text-blue-900 text-xs font-semibold px-3 py-1.5 rounded-full border border-blue-200">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-blue-700"></i>
+                <span>Portal de Aprendizaje & Soporte Operativo</span>
             </div>
         </div>
+
+        <!-- Barra de Navegación por Pestañas -->
+        <nav class="max-w-6xl mx-auto px-4 flex space-x-1 border-t border-slate-100 overflow-x-auto">
+            <button onclick="switchTab('tab-checklist')" id="btn-tab-checklist" 
+                class="tab-btn active px-4 py-3 text-xs md:text-sm border-b-2 border-[#003399] text-[#003399] flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="check-square" class="w-4 h-4"></i>
+                1. Checklist & Mantenimiento
+            </button>
+            <button onclick="switchTab('tab-programados')" id="btn-tab-programados" 
+                class="tab-btn px-4 py-3 text-xs md:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-[#003399] flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-600"></i>
+                2. Registrar Mantenimientos Programados
+            </button>
+            <button onclick="switchTab('tab-tools')" id="btn-tab-tools" 
+                class="tab-btn px-4 py-3 text-xs md:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-[#003399] flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="terminal" class="w-4 h-4"></i>
+                3. Consola & Herramientas TIC
+            </button>
+            <button onclick="switchTab('tab-kb')" id="btn-tab-kb" 
+                class="tab-btn px-4 py-3 text-xs md:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-[#003399] flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                4. Base de Fallas Frecuentes
+            </button>
+            <button onclick="switchTab('tab-rules')" id="btn-tab-rules" 
+                class="tab-btn px-4 py-3 text-xs md:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-[#003399] flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                5. Reglas de Oro & Seguridad
+            </button>
+            <button onclick="switchTab('tab-inventario')" id="btn-tab-inventario"
+                class="tab-btn px-4 py-3 text-xs md:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-[#003399] flex items-center gap-2 transition-all whitespace-nowrap">
+                <i data-lucide="boxes" class="w-4 h-4 text-emerald-600"></i>
+                6. Inventario de Equipos
+            </button>
+        </nav>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+    <main class="max-w-6xl mx-auto px-4 pt-6">
 
-        <!-- Banner Principal -->
-        <div class="bg-gradient-to-r from-[#003399] via-blue-900 to-blue-800 rounded-2xl p-6 text-white card-shadow flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="bg-amber-400 text-blue-950 font-black text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-md">Guía para Pasantes</span>
-                    <span class="text-blue-200 text-xs font-medium">Revisión guiada paso a paso</span>
-                </div>
-                <h1 class="text-2xl font-bold tracking-tight">Manual & Checklist de Soporte a Computadores</h1>
-                <p class="text-blue-100 text-sm mt-1">Siga cada punto con atención. Si tiene dudas, utilice los botones de guía didáctica y copiado de comandos.</p>
-            </div>
-            <div class="bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-xl text-right border border-white/20">
-                <span class="text-xs text-blue-200 block uppercase font-medium">Fecha de Operación</span>
-                <span id="currentDateDisplay" class="font-bold text-sm tracking-wide">--/--/----</span>
-            </div>
-        </div>
-
-        <!-- Acordeón Desplegable: Barra Rápida de Comandos para el Pasante -->
-        <div id="quickShortcutsPanel" class="hidden bg-white border-2 border-amber-300 rounded-2xl p-5 card-shadow transition-all">
-            <div class="flex items-center justify-between border-b border-amber-100 pb-3 mb-4">
-                <div class="flex items-center gap-2 text-amber-900 font-bold text-sm">
-                    <i data-lucide="terminal" class="w-5 h-5 text-amber-600"></i>
-                    <span>Atajos de Teclado y Comandos Esenciales (Presiona Win + R o CMD)</span>
-                </div>
-                <button onclick="toggleQuickShortcuts()" class="text-xs text-slate-400 hover:text-slate-600 font-bold">Cerrar ✕</button>
-            </div>
-            
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
-                    <div>
-                        <div class="text-[11px] font-bold text-slate-700">msinfo32</div>
-                        <div class="text-[10px] text-slate-500">Resumen completo del PC</div>
-                    </div>
-                    <button onclick="copyToClipboard('msinfo32')" class="text-xs bg-white hover:bg-slate-100 border px-2 py-1 rounded font-bold text-[#003399]">Copiar</button>
-                </div>
-                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
-                    <div>
-                        <div class="text-[11px] font-bold text-slate-700">dfrgui</div>
-                        <div class="text-[10px] text-slate-500">Comprobar si es SSD o HDD</div>
-                    </div>
-                    <button onclick="copyToClipboard('dfrgui')" class="text-xs bg-white hover:bg-slate-100 border px-2 py-1 rounded font-bold text-[#003399]">Copiar</button>
-                </div>
-                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
-                    <div>
-                        <div class="text-[11px] font-bold text-slate-700">cleanmgr</div>
-                        <div class="text-[10px] text-slate-500">Liberador de espacio en disco</div>
-                    </div>
-                    <button onclick="copyToClipboard('cleanmgr')" class="text-xs bg-white hover:bg-slate-100 border px-2 py-1 rounded font-bold text-[#003399]">Copiar</button>
-                </div>
-                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between">
-                    <div>
-                        <div class="text-[11px] font-bold text-slate-700">appwiz.cpl</div>
-                        <div class="text-[10px] text-slate-500">Programas instalados</div>
-                    </div>
-                    <button onclick="copyToClipboard('appwiz.cpl')" class="text-xs bg-white hover:bg-slate-100 border px-2 py-1 rounded font-bold text-[#003399]">Copiar</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- 1. Datos Generales de la Inspección -->
-        <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-100 space-y-4">
-            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
-                <i data-lucide="clipboard-list" class="w-5 h-5 text-[#003399]"></i>
-                1. Datos de Inspección y Clasificación
-            </h2>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- ========================================== -->
+        <!-- PESTAÑA 1: CHECKLIST DE REVISIÓN TÉCNICA   -->
+        <!-- ========================================== -->
+        <section id="tab-checklist" class="tab-content space-y-6">
+            <div class="bg-gradient-to-r from-[#003399] via-blue-900 to-blue-800 rounded-2xl p-6 text-white card-shadow flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Técnico / Pasante Responsable <span class="text-red-500">*</span></label>
-                    <div class="relative">
-                        <i data-lucide="user-check" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                    <span class="bg-amber-400 text-blue-950 font-black text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-md">Auditoría Operativa</span>
+                    <h1 class="text-2xl font-bold tracking-tight mt-1">Revisión y Mantenimiento Técnico de Equipos</h1>
+                    <p class="text-blue-100 text-sm">Inspección guiada con evidencia fotográfica y descarga de informe en Excel.</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-xl text-right border border-white/20">
+                    <span class="text-xs text-blue-200 block uppercase font-medium">Fecha Actual</span>
+                    <span id="currentDateDisplay" class="font-bold text-sm tracking-wide">--/--/----</span>
+                </div>
+            </div>
+
+            <!-- Panel de resumen -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="stat card-shadow bg-white rounded-2xl p-4 border border-slate-100 flex items-center gap-3">
+                    <div class="ico w-11 h-11 rounded-xl bg-blue-100 text-[#003399] flex items-center justify-center"><i data-lucide="gauge" class="w-5 h-5"></i></div>
+                    <div><div id="dashCheck" class="stat-num text-2xl font-extrabold text-slate-800">0%</div><div class="text-[11px] text-slate-500 font-medium">Revisión actual</div></div>
+                </div>
+                <div class="stat card-shadow bg-white rounded-2xl p-4 border border-slate-100 flex items-center gap-3">
+                    <div class="ico w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="calendar-clock" class="w-5 h-5"></i></div>
+                    <div><div id="dashPend" class="stat-num text-2xl font-extrabold text-slate-800">0</div><div class="text-[11px] text-slate-500 font-medium">Mantenimientos pendientes</div></div>
+                </div>
+                <div class="stat card-shadow bg-white rounded-2xl p-4 border border-slate-100 flex items-center gap-3">
+                    <div class="ico w-11 h-11 rounded-xl bg-red-100 text-red-600 flex items-center justify-center"><i data-lucide="siren" class="w-5 h-5"></i></div>
+                    <div><div id="dashUrg" class="stat-num text-2xl font-extrabold text-slate-800">0</div><div class="text-[11px] text-slate-500 font-medium">Urgentes</div></div>
+                </div>
+                <div class="stat card-shadow bg-white rounded-2xl p-4 border border-slate-100 flex items-center gap-3">
+                    <div class="ico w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i data-lucide="map-pin" class="w-5 h-5"></i></div>
+                    <div><div id="dashNext" class="text-sm font-extrabold text-slate-800 leading-tight">Sin citas</div><div class="text-[11px] text-slate-500 font-medium">Próxima intervención</div></div>
+                </div>
+            </div>
+
+            <!-- Datos Generales -->
+            <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-100 space-y-4">
+                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <i data-lucide="clipboard-list" class="w-5 h-5 text-[#003399]"></i>
+                    1. Datos de Inspección y Clasificación
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Técnico / Pasante <span class="text-red-500">*</span></label>
                         <input type="text" id="inspectorName" placeholder="Ej. Juan Pérez (Pasante)" 
-                            class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#003399] focus:outline-none transition-all">
+                            class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
                     </div>
-                </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Sede de Inspección <span class="text-red-500">*</span></label>
-                    <div class="relative">
-                        <i data-lucide="map-pin" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
-                        <select id="sedeSelect" class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#003399] focus:outline-none transition-all appearance-none">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sede de Inspección <span class="text-red-500">*</span></label>
+                        <select id="sedeSelect" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
                             <option value="" disabled selected>Seleccione sede...</option>
                             <option value="Bogota">Bogotá</option>
                             <option value="Cartagena">Cartagena</option>
@@ -146,113 +241,477 @@
                             <option value="Buenavista">Buenavista</option>
                             <option value="Agroindustria">Agroindustria</option>
                         </select>
-                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none"></i>
                     </div>
-                </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Revisión <span class="text-red-500">*</span></label>
-                    <div class="relative">
-                        <i data-lucide="wrench" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
-                        <select id="tipoRevisionSelect" class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#003399] focus:outline-none transition-all appearance-none">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Revisión <span class="text-red-500">*</span></label>
+                        <select id="tipoRevisionSelect" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
                             <option value="" disabled selected>Seleccione tipo...</option>
                             <option value="Revision Previa">Revisión Previa</option>
                             <option value="Mantenimiento Preventivo">Mantenimiento Preventivo</option>
                             <option value="Mantenimiento Correctivo">Mantenimiento Correctivo</option>
                         </select>
-                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none"></i>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- 2. Registro de Inventario del Equipo -->
-        <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-100 space-y-4">
-            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
-                <i data-lucide="cpu" class="w-5 h-5 text-[#003399]"></i>
-                2. Ficha de Inventario, Criticidad y Reporte de Fallas
-            </h2>
+            <!-- Datos de Inventario -->
+            <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-100 space-y-4">
+                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <i data-lucide="cpu" class="w-5 h-5 text-[#003399]"></i>
+                    2. Ficha del Equipo y Criticidad
+                </h2>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Equipo (Hostname) <span class="text-red-500">*</span></label>
-                    <input type="text" id="pcHostname" placeholder="Ej. FC-BOG-015" 
-                        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#003399] focus:outline-none transition-all">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Hostname (Nombre del equipo) <span class="text-red-500">*</span></label>
+                        <input type="text" id="pcHostname" placeholder="Ej. FC-BOG-015" 
+                            class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Usuario Responsable <span class="text-red-500">*</span></label>
+                        <input type="text" id="assignedUser" placeholder="Ej. Ana Gómez" 
+                            class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Marca y Modelo <span class="text-red-500">*</span></label>
+                        <input type="text" id="pcBrandModel" placeholder="Ej. Dell OptiPlex 3080" 
+                            class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Serial / Placa de Activo <span class="text-red-500">*</span></label>
+                        <input type="text" id="pcSerial" placeholder="Ej. SN-8923412" 
+                            class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Estado Físico General <span class="text-red-500">*</span></label>
+                        <select id="pcGeneralStatus" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                            <option value="Excelente">Excelente (Operativo al 100%)</option>
+                            <option value="Bueno" selected>Bueno (Operativo regular)</option>
+                            <option value="Regular">Regular (Requiere atención)</option>
+                            <option value="Malo">Malo (Crítico / No operativo)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Criticidad / Prioridad <span class="text-red-500">*</span></label>
+                        <select id="issuePriority" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+                            <option value="Baja (Rutinario)" selected>Baja - Rutinario</option>
+                            <option value="Media (Atención Próxima)">Media - Mantenimiento pronto</option>
+                            <option value="Alta (Urgente)">Alta - Crítico / Falla de seguridad</option>
+                        </select>
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Usuario Responsable / Asignado <span class="text-red-500">*</span></label>
-                    <input type="text" id="assignedUser" placeholder="Ej. Ana Gómez (Contabilidad)" 
-                        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#003399] focus:outline-none transition-all">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de equipo</label>
+                        <select id="pcTipo" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"><option value="" selected>Seleccione...</option><option>Portátil</option><option>Escritorio</option><option>All-in-one</option><option>Servidor</option><option>Otro</option></select></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">RAM</label><input type="text" id="pcRam" placeholder="Ej. 16 GB" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Procesador</label><input type="text" id="pcCpu" placeholder="Ej. Intel Core i5-10400" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Almacenamiento</label><input type="text" id="pcDisk" placeholder="Ej. SSD 512 GB" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"></div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Marca y Modelo <span class="text-red-500">*</span></label>
-                    <input type="text" id="pcBrandModel" placeholder="Ej. Dell OptiPlex 3080 / HP ProDesk" 
-                        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#003399] focus:outline-none transition-all">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Número de Serial / Placa de Activo <span class="text-red-500">*</span></label>
-                    <input type="text" id="pcSerial" placeholder="Ej. SN-8923412 / PL-045" 
-                        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#003399] focus:outline-none transition-all">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Estado General Físico/Lógico <span class="text-red-500">*</span></label>
-                    <select id="pcGeneralStatus" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#003399] focus:outline-none transition-all">
-                        <option value="Excelente">Excelente (Impecable, 100% operativo)</option>
-                        <option value="Bueno" selected>Bueno (Operativo regular, detalles menores)</option>
-                        <option value="Regular">Regular (Requiere mantenimiento o ajuste)</option>
-                        <option value="Malo">Malo (Crítico / No operativo / Roto)</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nivel de Criticidad / Prioridad de Falla <span class="text-red-500">*</span></label>
-                    <select id="issuePriority" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#003399] focus:outline-none transition-all font-semibold">
-                        <option value="Baja (Rutinario)" selected>Baja - Sin fallas críticas (Rutinario)</option>
-                        <option value="Media (Atención Próxima)">Media - Lentitud / Disco con poco espacio</option>
-                        <option value="Alta (Urgente)">Alta - Antivirus inactivo / Daño eléctrico / Fallo de booteo</option>
-                    </select>
+                <!-- Evidencia Fotográfica -->
+                <div class="mt-4 pt-4 border-t border-slate-100 bg-blue-50/50 p-4 rounded-xl border border-blue-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold text-[#003399] flex items-center gap-1.5">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                            Evidencia Fotográfica (Placa, serial o estado físico)
+                        </label>
+                        <p class="text-[11px] text-slate-500">Cargue la fotografía de control para registrar el estado previo o posterior.</p>
+                    </div>
+                    <input type="file" id="evidencePhoto" accept="image/*" 
+                        class="block w-full md:w-auto text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-100 file:text-[#003399] cursor-pointer">
                 </div>
             </div>
-        </div>
 
-        <!-- Barra de Progreso Dinámica -->
-        <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100">
-            <div class="flex justify-between items-center mb-2">
-                <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                    <i data-lucide="check-circle" class="w-4 h-4 text-blue-600"></i> Progreso de la Revisión
-                </span>
-                <span id="progressPercentage" class="text-sm font-extrabold text-[#003399]">0% Completado</span>
+            <!-- Barra de Avance -->
+            <div id="progressCard" class="bg-white rounded-2xl p-5 card-shadow border border-slate-100">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                        <i data-lucide="check-circle" class="w-4 h-4 text-blue-600"></i> Progreso de la Revisión
+                    </span>
+                    <span id="progressPercentage" class="text-sm font-extrabold text-[#003399]">0% Completado</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden p-0.5 border border-slate-200">
+                    <div id="progressBar" class="bg-gradient-to-r from-blue-600 to-[#003399] h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
             </div>
-            <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden p-0.5 border border-slate-200">
-                <div id="progressBar" class="bg-gradient-to-r from-blue-600 to-[#003399] h-full rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+
+            <!-- Contenedor del Checklist -->
+            <div id="sectionsContainer" class="space-y-6"></div>
+
+            <!-- Observaciones -->
+            <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-100 space-y-2">
+                <label class="block text-xs font-semibold text-slate-700 flex items-center gap-2">
+                    <i data-lucide="file-text" class="w-4 h-4 text-[#003399]"></i>
+                    Observaciones Generales o Diagnóstico Final
+                </label>
+                <textarea id="generalObservations" rows="3" placeholder="Detalle fallas detectadas, piezas a solicitar, software pendiente o comportamiento del equipo..." 
+                    class="w-full p-3 text-sm bg-slate-50 border border-slate-200 rounded-xl resize-none"></textarea>
             </div>
-        </div>
 
-        <!-- 3. Checklist Dividido en Categorías con Alertas Didácticas -->
-        <div id="sectionsContainer" class="space-y-6"></div>
+            <!-- Botón Exportar -->
+            <div class="flex flex-col-reverse md:flex-row justify-end gap-3 pt-2">
+                <button type="button" id="btnReset" onclick="resetRevision()" class="w-full md:w-auto bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-3.5 px-6 rounded-xl text-sm flex items-center justify-center gap-2"><i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Nueva revisión</span></button>
+                <button onclick="exportToExcel()" class="w-full md:w-auto bg-[#003399] hover:bg-blue-800 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg transition-all flex items-center justify-center gap-3 text-sm active:scale-95">
+                    <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                    <span>EXTRAER INFORME EXCEL (.XLSX)</span>
+                </button>
+            </div>
+        </section>
 
-        <!-- 4. Observaciones Finales -->
-        <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-100 space-y-2">
-            <label class="block text-xs font-semibold text-slate-700 flex items-center gap-2">
-                <i data-lucide="file-text" class="w-4 h-4 text-[#003399]"></i>
-                Observaciones Generales, Diagnóstico o Justificación de Hallazgos
-            </label>
-            <textarea id="generalObservations" rows="3" placeholder="Si el equipo falló alguna prueba o presenta ruidos extraños, software sospechoso o faltantes, descríbalo aquí detalladamente..." 
-                class="w-full p-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#003399] focus:outline-none transition-all resize-none"></textarea>
-        </div>
 
-        <!-- Botón Exportar -->
-        <div class="flex justify-end pt-2">
-            <button onclick="exportToExcel()" class="w-full md:w-auto bg-[#003399] hover:bg-blue-800 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3 text-sm active:scale-95">
-                <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
-                <span>EXTRAER INFORME EXCEL (.XLSX)</span>
-            </button>
-        </div>
+        <!-- ============================================================== -->
+        <!-- PESTAÑA 2: REGISTRAR MANTENIMIENTOS PROGRAMADOS (NUEVA FUNCIÓN) -->
+        <!-- ============================================================== -->
+        <section id="tab-programados" class="tab-content hidden space-y-6">
+            <div class="bg-gradient-to-r from-amber-600 via-amber-700 to-amber-800 rounded-2xl p-6 text-white card-shadow flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="bg-amber-300 text-amber-950 font-black text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-md">Cronograma Operativo</span>
+                    <h2 class="text-2xl font-bold tracking-tight mt-1">Gestión de Mantenimientos Programados</h2>
+                    <p class="text-amber-100 text-sm">Agende citas de mantenimiento preventivo, cambios de hardware o auditorías para las sedes de FRIOCOSTA.</p>
+                </div>
+                <button onclick="exportProgramadosToExcel()" class="bg-white text-amber-900 hover:bg-amber-50 font-bold px-4 py-2.5 rounded-xl shadow-md text-xs flex items-center gap-2 transition-all">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Exportar Cronograma (Excel)
+                </button>
+            </div>
 
+            <!-- Formulario de Agendamiento -->
+            <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-100 space-y-4">
+                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <i data-lucide="calendar-plus" class="w-4 h-4 text-amber-600"></i>
+                    Programar Nueva Intervención Técnica
+                </h3>
+
+                <form id="formProgramado" onsubmit="agregarMantenimientoProgramado(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha Programada <span class="text-red-500">*</span></label>
+                            <input type="date" id="progFecha" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Sede <span class="text-red-500">*</span></label>
+                            <select id="progSede" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                                <option value="" disabled selected>Seleccione sede...</option>
+                                <option value="Bogota">Bogotá</option>
+                                <option value="Cartagena">Cartagena</option>
+                                <option value="Barranquilla">Barranquilla</option>
+                                <option value="San Jeronimo">San Jerónimo</option>
+                                <option value="Buenavista">Buenavista</option>
+                                <option value="Agroindustria">Agroindustria</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Hostname / Equipo <span class="text-red-500">*</span></label>
+                            <input type="text" id="progHostname" placeholder="Ej. FC-CTG-004" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Usuario / Área <span class="text-red-500">*</span></label>
+                            <input type="text" id="progUsuario" placeholder="Ej. Logística / Carlos M." required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Tarea <span class="text-red-500">*</span></label>
+                            <select id="progTipo" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                                <option value="Mantenimiento Preventivo Semestral">Mantenimiento Preventivo Semestral</option>
+                                <option value="Cambio de Disco a SSD">Cambio de Disco a SSD</option>
+                                <option value="Ampliación de Memoria RAM">Ampliación de Memoria RAM</option>
+                                <option value="Revisión de Cableado / Red">Revisión de Cableado / Red</option>
+                                <option value="Instalación de Licencia / Software">Instalación de Licencia / Software</option>
+                                <option value="Mantenimiento Correctivo / Falla">Mantenimiento Correctivo / Falla</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Técnico / Pasante Asignado <span class="text-red-500">*</span></label>
+                            <input type="text" id="progTecnico" placeholder="Ej. Andrés R." required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Prioridad <span class="text-red-500">*</span></label>
+                            <select id="progPrioridad" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+                                <option value="Normal">Normal (Programado regular)</option>
+                                <option value="Alta">Alta (Antes del cierre de mes)</option>
+                                <option value="Urgente">Urgente (Equipo con falla intermitente)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Notas / Instrucciones Previas</label>
+                        <input type="text" id="progNotas" placeholder="Ej. Llevar soplador, cable UTP cat6 y memoria DDR4 8GB..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-6 py-2.5 rounded-xl shadow transition-all flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Guardar en Calendario</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tabla de Mantenimientos Programados -->
+            <div class="bg-white rounded-2xl p-6 card-shadow border border-slate-100 space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="list-ordered" class="w-4 h-4 text-amber-600"></i>
+                        Listado de Mantenimientos Registrados
+                    </h3>
+                    <div class="text-xs text-slate-500">
+                        Total Programados: <span id="totalProgramadosCount" class="font-bold text-[#003399]">0</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                                <th class="p-3">Estado</th>
+                                <th class="p-3">Fecha Prog.</th>
+                                <th class="p-3">Sede</th>
+                                <th class="p-3">Equipo / Hostname</th>
+                                <th class="p-3">Usuario / Área</th>
+                                <th class="p-3">Tarea a Realizar</th>
+                                <th class="p-3">Asignado a</th>
+                                <th class="p-3 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaProgramadosBody" class="divide-y divide-slate-100">
+                            <!-- Inyectado por JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ========================================== -->
+        <!-- PESTAÑA 3: CONSOLA & HERRAMIENTAS RÁPIDAS  -->
+        <!-- ========================================== -->
+        <section id="tab-tools" class="tab-content hidden space-y-6">
+            <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 rounded-2xl p-6 text-white card-shadow">
+                <span class="bg-emerald-400 text-slate-950 font-black text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-md">CLI & Scripting</span>
+                <h2 class="text-2xl font-bold tracking-tight mt-1">Caja de Comandos Rápidos de Soporte</h2>
+                <p class="text-slate-300 text-sm mt-1">Comandos de una sola línea listos para copiar y ejecutar en CMD (Administrador) o Ejecutar (Win + R).</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Diagnóstico & Reparación -->
+                <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 space-y-3">
+                    <div class="flex items-center gap-2 border-b border-slate-100 pb-2 text-slate-800 font-bold text-sm">
+                        <i data-lucide="wrench" class="w-4 h-4 text-[#003399]"></i>
+                        Reparación de Sistema & Disco
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-xs text-slate-800">Reparar archivos corruptos de Windows</div>
+                                <code class="mono text-[11px] text-blue-700 font-semibold">sfc /scannow</code>
+                            </div>
+                            <button onclick="copyToClipboard('sfc /scannow')" class="text-xs bg-white hover:bg-slate-100 border px-2.5 py-1 rounded-lg font-bold text-[#003399]">Copiar</button>
+                        </div>
+
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-xs text-slate-800">Reparar imagen de Windows con DISM</div>
+                                <code class="mono text-[11px] text-blue-700 font-semibold">DISM /Online /Cleanup-Image /RestoreHealth</code>
+                            </div>
+                            <button onclick="copyToClipboard('DISM /Online /Cleanup-Image /RestoreHealth')" class="text-xs bg-white hover:bg-slate-100 border px-2.5 py-1 rounded-lg font-bold text-[#003399]">Copiar</button>
+                        </div>
+
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-xs text-slate-800">Escanear y reparar sectores de disco</div>
+                                <code class="mono text-[11px] text-blue-700 font-semibold">chkdsk C: /f /r</code>
+                            </div>
+                            <button onclick="copyToClipboard('chkdsk C: /f /r')" class="text-xs bg-white hover:bg-slate-100 border px-2.5 py-1 rounded-lg font-bold text-[#003399]">Copiar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Red & Conectividad -->
+                <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 space-y-3">
+                    <div class="flex items-center gap-2 border-b border-slate-100 pb-2 text-slate-800 font-bold text-sm">
+                        <i data-lucide="network" class="w-4 h-4 text-[#003399]"></i>
+                        Redes & Conectividad
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-xs text-slate-800">Limpiar caché DNS de navegación</div>
+                                <code class="mono text-[11px] text-blue-700 font-semibold">ipconfig /flushdns</code>
+                            </div>
+                            <button onclick="copyToClipboard('ipconfig /flushdns')" class="text-xs bg-white hover:bg-slate-100 border px-2.5 py-1 rounded-lg font-bold text-[#003399]">Copiar</button>
+                        </div>
+
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-xs text-slate-800">Restablecer sockets TCP/IP</div>
+                                <code class="mono text-[11px] text-blue-700 font-semibold">netsh winsock reset</code>
+                            </div>
+                            <button onclick="copyToClipboard('netsh winsock reset')" class="text-xs bg-white hover:bg-slate-100 border px-2.5 py-1 rounded-lg font-bold text-[#003399]">Copiar</button>
+                        </div>
+
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-xs text-slate-800">Actualizar directivas de Dominio</div>
+                                <code class="mono text-[11px] text-blue-700 font-semibold">gpupdate /force</code>
+                            </div>
+                            <button onclick="copyToClipboard('gpupdate /force')" class="text-xs bg-white hover:bg-slate-100 border px-2.5 py-1 rounded-lg font-bold text-[#003399]">Copiar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ========================================== -->
+        <!-- PESTAÑA 4: BASE DE FALLAS FRECUENTES (KB)  -->
+        <!-- ========================================== -->
+        <section id="tab-kb" class="tab-content hidden space-y-6">
+            <div class="bg-gradient-to-r from-blue-900 to-indigo-900 rounded-2xl p-6 text-white card-shadow">
+                <span class="bg-indigo-400 text-slate-950 font-black text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-md">Knowledge Base</span>
+                <h2 class="text-2xl font-bold tracking-tight mt-1">Base de Conocimiento para Pasantes</h2>
+                <p class="text-blue-100 text-sm">Procedimientos estándar para los tickets más comunes.</p>
+            </div>
+
+            <div class="space-y-3">
+                <div class="bg-white rounded-xl border border-slate-200 p-4 card-shadow">
+                    <h3 class="font-bold text-sm text-[#003399] flex items-center gap-2">
+                        <i data-lucide="help-circle" class="w-4 h-4"></i>
+                        1. El monitor no da video / Pantalla negra pero la torre enciende
+                    </h3>
+                    <div class="text-xs text-slate-600 mt-2 space-y-1.5 pl-6">
+                        <p>• Compruebe si el selector de fuente (Input/Source) del monitor está en HDMI o DisplayPort.</p>
+                        <p>• Si el computador tiene tarjeta de video dedicada, el cable debe ir conectado abajo a la gráfica, no arriba a la motherboard.</p>
+                        <p>• Desconecte la corriente y presione el botón de encendido por 20 segundos para descargar energía estática residual.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 p-4 card-shadow">
+                    <h3 class="font-bold text-sm text-[#003399] flex items-center gap-2">
+                        <i data-lucide="help-circle" class="w-4 h-4"></i>
+                        2. Microsoft Outlook se bloquea en "Cargando perfil..."
+                    </h3>
+                    <div class="text-xs text-slate-600 mt-2 space-y-1.5 pl-6">
+                        <p>• Presione <code class="mono bg-slate-100 px-1 py-0.5 rounded">Win + R</code> y ejecute: <strong class="mono text-[#003399]">outlook.exe /safe</strong> para iniciar en Modo Seguro.</p>
+                        <p>• Desactive complementos pesados en <em>Archivo > Opciones > Complementos > Complementos COM</em>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ========================================== -->
+        <!-- PESTAÑA 5: PROTOCOLO & REGLAS DE ORO       -->
+        <!-- ========================================== -->
+        <section id="tab-rules" class="tab-content hidden space-y-6">
+            <div class="bg-gradient-to-r from-red-900 to-rose-950 rounded-2xl p-6 text-white card-shadow">
+                <span class="bg-amber-400 text-slate-950 font-black text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-md">Seguridad & Protocolo</span>
+                <h2 class="text-2xl font-bold tracking-tight mt-1">Reglas de Oro del Técnico de Soporte</h2>
+                <p class="text-rose-100 text-sm">Prevención de accidentes, daños de hardware y pérdida de información.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 space-y-3">
+                    <h3 class="text-sm font-bold text-red-700 flex items-center gap-2">
+                        <i data-lucide="alert-octagon" class="w-4 h-4"></i>
+                        Lo que NUNCA debes hacer
+                    </h3>
+                    <ul class="text-xs text-slate-600 space-y-2.5">
+                        <li class="flex items-start gap-2">
+                            <span class="text-red-500 font-bold text-base leading-none">✕</span>
+                            <span><strong>Nunca</strong> apliques líquidos directamente a las pantallas o teclados. Humedece el paño de microfibra primero.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-red-500 font-bold text-base leading-none">✕</span>
+                            <span><strong>Nunca</strong> uses aire comprimido en los ventiladores sin sujetar las aspas. Pueden girar a exceso de revoluciones e inducir corriente dañina a la tarjeta madre.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-red-500 font-bold text-base leading-none">✕</span>
+                            <span><strong>Nunca</strong> reinstales Windows sin confirmar que los archivos del usuario estén respaldados en OneDrive.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 space-y-3">
+                    <h3 class="text-sm font-bold text-emerald-700 flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        Atención y Ética Profesional
+                    </h3>
+                    <ul class="text-xs text-slate-600 space-y-2.5">
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-500 font-bold text-base leading-none">✓</span>
+                            <span><strong>Identifícate:</strong> Saluda cordialmente y avisa al colaborador antes de suspender su equipo para mantenimiento.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-500 font-bold text-base leading-none">✓</span>
+                            <span><strong>Privacidad:</strong> Mantén reserva ética total respecto a archivos, fotos o correos visibles durante el servicio.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    
+    
+        <section id="tab-inventario" class="tab-content hidden space-y-6">
+            <div class="bg-gradient-to-r from-emerald-800 via-teal-800 to-emerald-900 rounded-2xl p-6 text-white card-shadow flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div>
+                    <span class="bg-emerald-300 text-emerald-950 font-black text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-md">Control de Activos</span>
+                    <h2 class="text-2xl font-bold tracking-tight mt-1">Inventario de Equipos</h2>
+                    <p class="text-emerald-100 text-sm">Ficha completa, historial y alertas de cada computador. Los informes de la pestaña 1 lo actualizan solos.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button id="invBtnImport" class="bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs flex items-center gap-2"><i data-lucide="upload" class="w-4 h-4"></i>Importar Excel</button>
+                    <button id="invBtnExport" class="bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs flex items-center gap-2"><i data-lucide="download" class="w-4 h-4"></i>Exportar</button>
+                    <button id="invBtnNew" class="bg-white text-emerald-900 hover:bg-emerald-50 font-bold px-4 py-2.5 rounded-xl shadow-md text-xs flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i>Nuevo equipo</button>
+                    <input type="file" id="invImport" accept=".xlsx,.xls,.csv" class="hidden">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="stat card-shadow bg-white rounded-2xl p-4 border border-slate-100"><div id="invTotal" class="stat-num text-3xl font-extrabold text-slate-800">0</div><div class="text-[11px] text-slate-500 font-medium">Equipos registrados</div></div>
+                <div class="stat card-shadow bg-white rounded-2xl p-4 border border-slate-100"><div id="invSalud" class="stat-num text-3xl font-extrabold text-emerald-600">0%</div><div class="text-[11px] text-slate-500 font-medium">Salud promedio de la flota</div></div>
+                <div class="stat card-shadow bg-white rounded-2xl p-4 border border-slate-100"><div id="invVenc" class="stat-num text-3xl font-extrabold text-red-600">0</div><div class="text-[11px] text-slate-500 font-medium">Mantenimiento vencido</div></div>
+                <div class="stat card-shadow bg-white rounded-2xl p-4 border border-slate-100"><div id="invAten" class="stat-num text-3xl font-extrabold text-amber-600">0</div><div class="text-[11px] text-slate-500 font-medium">Alertas por atender</div></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100"><h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2"><i data-lucide="pie-chart" class="w-4 h-4 text-emerald-600"></i>Estado de los equipos</h3><div id="chEstado" class="flex items-center gap-5 flex-wrap justify-center"></div></div>
+                <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100"><h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-600"></i>Equipos por sede</h3><div id="chSede" class="space-y-2.5"></div></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100">
+                <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2"><i data-lucide="bell-ring" class="w-4 h-4 text-amber-600"></i>Centro de alertas y recomendaciones</h3>
+                <div id="invAlerts" class="space-y-2"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100 flex flex-col lg:flex-row gap-3 lg:items-center">
+                <input id="invSearch" type="search" placeholder="Buscar por nombre, hostname, serial, marca..." class="flex-1 px-3 py-2 text-sm bg-slate-50 rounded-xl">
+                <select id="invFiltro" class="px-3 py-2 text-sm bg-slate-50 rounded-xl"><option value="">Todas las sedes</option><option value="Bogota">Bogotá</option><option value="Cartagena">Cartagena</option><option value="Barranquilla">Barranquilla</option><option value="San Jeronimo">San Jerónimo</option><option value="Buenavista">Buenavista</option><option value="Agroindustria">Agroindustria</option></select>
+                <select id="invEstado" class="px-3 py-2 text-sm bg-slate-50 rounded-xl"><option value="">Todos los estados</option><option>Excelente</option><option>Bueno</option><option>Regular</option><option>Malo</option></select>
+                <div class="flex rounded-xl overflow-hidden border border-slate-200 text-xs font-bold">
+                    <button id="vwCards" class="px-3 py-2 flex items-center gap-1.5"><i data-lucide="layout-grid" class="w-4 h-4"></i>Tarjetas</button>
+                    <button id="vwTable" class="px-3 py-2 flex items-center gap-1.5"><i data-lucide="table" class="w-4 h-4"></i>Tabla</button>
+                </div>
+            </div>
+            <div id="invView"></div>
+        </section>
     </main>
 
     <!-- Modal de Notificación -->
@@ -261,244 +720,235 @@
             <div class="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto">
                 <i data-lucide="download" class="w-6 h-6"></i>
             </div>
-            <h3 class="text-lg font-bold text-slate-800">¡Informe Generado!</h3>
+            <h3 class="text-lg font-bold text-slate-800">¡Acción Exitosa!</h3>
             <p id="modalMessage" class="text-xs text-slate-600 leading-relaxed"></p>
             <button onclick="closeModal()" class="w-full bg-[#003399] hover:bg-blue-800 text-white font-semibold py-2.5 rounded-xl text-sm transition-all">
-                Cerrar
+                Aceptar
             </button>
         </div>
     </div>
 
-    <!-- Toast de Notificación de Copiado -->
+    <!-- Toast de Notificación -->
     <div id="copyToast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-2xl hidden z-50 flex items-center gap-2 border border-slate-700">
         <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
-        <span id="toastMsg">Comando copiado al portapapeles</span>
+        <span id="toastMsg">Copiado al portapapeles</span>
     </div>
 
     <script>
-        // Estructura didáctica enriquecida con alertas y comandos directos
+        // Pestañas
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'border-[#003399]', 'text-[#003399]');
+                btn.classList.add('border-transparent', 'text-slate-500');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('active', 'border-[#003399]', 'text-[#003399]');
+                activeBtn.classList.remove('border-transparent', 'text-slate-500');
+            }
+            lucide.createIcons();
+        }
+
+        // Checklist de Preguntas
         const checkSections = [
             {
                 title: "A. Revisión Física y Conectividad Periférica",
                 icon: "monitor",
                 items: [
-                    { 
-                        id: "chk_perif", 
-                        label: "Verificar que el monitor, teclado y mouse funcionen correctamente.", 
-                        desc: "Comprobar respuesta táctil, iluminación y display sin líneas ni parpadeo.",
-                        warning: "No desconectes ni conectes pantallas por VGA/HDMI con fuerza. Siempre asegura que las clavijas entren rectas.",
-                        guide: [
-                            "<strong>Monitor:</strong> Enciéndalo y observe si existen líneas horizontales/verticales, parpadeo o píxeles muertos.",
-                            "<strong>Teclado:</strong> Abra el Bloc de notas y presione tecla por tecla, verificando Shift, Espacio y Bloq Mayús.",
-                            "<strong>Mouse:</strong> Verifique el clic izquierdo, clic derecho y el desplazamiento suave de la rueda (scroll)."
-                        ]
-                    },
-                    { 
-                        id: "chk_cables", 
-                        label: "Revisar cables de energía y conexión de red (LAN).", 
-                        desc: "Verificar integridad física del cable de poder y conector RJ45 / enlace Wi-Fi.",
-                        warning: "Si un cable de poder tiene la clavija de tierra partida o el forro pelado, debe ser reemplazado de inmediato.",
-                        guide: [
-                            "<strong>Poder:</strong> Compruebe que esté bien ajustado a la fuente y conectado a la UPS o regulador.",
-                            "<strong>Cable de red (RJ45):</strong> Verifique que la pestaña plástica de sujeción no esté rota y que los LEDs del puerto parpadeen.",
-                            "Verifique la IP asignada ejecutando en CMD el comando rápido."
-                        ],
-                        cmd: "ipconfig /all"
-                    },
-                    { 
-                        id: "chk_danos", 
-                        label: "Comprobar que no haya cables sueltos o daños visibles en el chasis/cables.", 
-                        desc: "Inspección de desgaste, dobleces excesivos o fisuras plásticas.",
-                        guide: [
-                            "Revise el chasis del computador por golpes, abolladuras o tornillos faltantes.",
-                            "Organice los cables detrás del escritorio evitando que cuelguen hacia los pies del usuario."
-                        ]
-                    },
-                    { 
-                        id: "chk_vent", 
-                        label: "Revisar que las rejillas de ventilación no estén obstruidas.", 
-                        desc: "Verificar flujo de aire libre en la fuente y ventiladores del CPU.",
-                        warning: "El equipo debe estar al menos a 10 cm de distancia de la pared para no sobrecalentar la fuente ni el procesador.",
-                        guide: [
-                            "Inspeccione visualmente si hay polvo acumulado en la parte frontal o trasera.",
-                            "Escuche si el ventilador emite chirridos o zumbidos mecánicos forzados."
-                        ]
-                    },
-                    { 
-                        id: "chk_usb", 
-                        label: "Verificar que las entradas USB estén visualmente en buen estado.", 
-                        desc: "Sin pines torcidos, sulfatación ni holguras en los puertos frontales y traseros.",
-                        warning: "Un puerto USB con pines torcidos tocando el chasis metálico causará un cortocircuito que apaga la placa madre.",
-                        guide: [
-                            "Inspeccione con una linterna los puertos USB frontales y posteriores.",
-                            "Compruebe que la lengüeta plástica interna no esté partida ni los 4 pines de cobre doblados.",
-                            "Inserte una memoria USB para verificar el reconocimiento instantáneo en Windows."
-                        ]
-                    }
+                    { id: "chk_perif", label: "Verificar que monitor, teclado y mouse funcionen.", desc: "Comprobar respuesta táctil y display sin líneas.", guide: ["Pruebe monitor, teclado completo y scroll de mouse."] },
+                    { id: "chk_cables", label: "Revisar cables de energía y conexión de red (LAN).", desc: "Verificar integridad física del cable y RJ45.", cmd: "ipconfig /all", guide: ["Comprobar que el cable de red enganche bien y tenga LEDs activos."] },
+                    { id: "chk_danos", label: "Comprobar que no haya cables sueltos o daños visibles.", desc: "Inspección de desgaste y fisuras.", guide: ["Asegurar que los cables no queden tirantes ni colgando."] },
+                    { id: "chk_vent", label: "Revisar que las rejillas de ventilación no estén obstruidas.", desc: "Flujo de aire libre en la fuente y CPU.", guide: ["Mantener al menos 10 cm de distancia con la pared."] },
+                    { id: "chk_usb", label: "Verificar que las entradas USB estén en buen estado.", desc: "Sin pines doblados ni sulfatación.", guide: ["Revisar con linterna los puertos antes de conectar dispositivos."] }
                 ]
             },
             {
                 title: "B. Limpieza y Mantenimiento Físico",
                 icon: "sparkles",
                 items: [
-                    { 
-                        id: "chk_limpieza_ext", 
-                        label: "Limpiar monitor, teclado, mouse y carcasa exterior.", 
-                        desc: "Uso de paños de microfibra y solución desinfectante / alcohol isopropílico seguro.",
-                        warning: "¡REGLA DE ORO! NUNCA rociar líquidos directamente sobre la pantalla o el teclado; humedezca siempre primero el paño.",
-                        guide: [
-                            "<strong>Monitor:</strong> Humedezca un paño de microfibra con líquido para pantallas y limpie suavemente en una sola dirección.",
-                            "<strong>Teclado y Carcasa:</strong> Limpie con paño ligeramente humedecido con alcohol isopropílico al 70%."
-                        ]
-                    },
-                    { 
-                        id: "chk_polvo", 
-                        label: "Retirar el polvo superficial con herramientas adecuadas.", 
-                        desc: "Uso de brocha antiestática o soplador/aire comprimido en ranuras.",
-                        warning: "¡CUIDADO! Al soplar ventiladores con aire comprimido, sostén las aspas con el dedo o un lápiz para no quemar el rodamiento ni generar corriente inversa hacia la tarjeta madre.",
-                        guide: [
-                            "Pase una brocha suave por las rendijas externas.",
-                            "Sople a una distancia prudente (mínimo 15 cm) para no expulsar condensación líquida del aire comprimido."
-                        ]
-                    }
+                    { id: "chk_limpieza_ext", label: "Limpiar monitor, teclado, mouse y carcasa.", desc: "Uso de paño microfibra con alcohol isopropílico.", guide: ["Nunca rociar líquidos directo a la pantalla; humedecer el paño."] },
+                    { id: "chk_polvo", label: "Retirar polvo superficial con herramientas adecuadas.", desc: "Brocha antiestática o aire comprimido.", guide: ["Sostener las aspas de los ventiladores al aplicar aire."] }
                 ]
             },
             {
                 title: "C. Diagnóstico de Rendimiento, Disco y Hardware",
                 icon: "hard-drive",
                 items: [
-                    { 
-                        id: "chk_ram", 
-                        label: "Verificar la memoria RAM instalada (Rectificar si cuenta con 16 GB).", 
-                        desc: "Comprobar velocidad y cantidad total de RAM en Administrador de Tareas / Propiedades.",
-                        guide: [
-                            "Presione <strong>Ctrl + Shift + Esc</strong> para abrir el Administrador de Tareas.",
-                            "Vaya a la pestaña <strong>Rendimiento</strong> > <strong>Memoria</strong>.",
-                            "Confirme que indique <strong>16 GB</strong> (o superior) y anote la velocidad."
-                        ],
-                        cmd: "systeminfo | findstr /C:\"Total Physical Memory\""
-                    },
-                    { 
-                        id: "chk_disco_tipo", 
-                        label: "Identificar si el equipo tiene disco SSD o HDD y su salud.", 
-                        desc: "Comprobar presencia de disco de estado sólido (SSD NVMe o SATA).",
-                        guide: [
-                            "Abra el Optimizador de Unidades con el comando rápido a continuación.",
-                            "Compruebe en la columna 'Tipo de medio' que indique <strong>Unidad de estado sólido (SSD)</strong>."
-                        ],
-                        cmd: "dfrgui"
-                    },
-                    { 
-                        id: "chk_disco_cap", 
-                        label: "Consultar la capacidad y el espacio libre disponible en disco.", 
-                        desc: "Asegurar un margen mínimo de 20% de espacio libre en la partición de Windows (C:).",
-                        warning: "Si el disco (C:) está en color rojo (menos del 10% libre), Windows no podrá actualizarse y sufrirá bloqueos continuos.",
-                        guide: [
-                            "Presione <strong>Win + E</strong> y abra 'Este equipo'.",
-                            "Verifique que la unidad C: tenga al menos 20 a 30 GB libres."
-                        ]
-                    },
-                    { 
-                        id: "chk_estabilidad", 
-                        label: "Revisar si el equipo está lento, se bloquea o se reinicia de manera imprevista.", 
-                        desc: "Auditar congelamientos, cuellos de botella en CPU o fallas de memoria (BSOD).",
-                        guide: [
-                            "Consulte con el usuario si ha experimentado pantallazos azules o lentitud inusual.",
-                            "Abra el Monitor de Confiabilidad con el comando a continuación para auditar fallas del sistema."
-                        ],
-                        cmd: "perfmon /rel"
-                    }
+                    { id: "chk_ram", label: "Verificar memoria RAM (Rectificar si cuenta con 16 GB).", desc: "Propiedades del sistema o Administrador de tareas.", cmd: "systeminfo | findstr /C:\"Total Physical Memory\"", guide: ["Presionar Ctrl + Shift + Esc > Rendimiento > Memoria."] },
+                    { id: "chk_disco_tipo", label: "Identificar si el equipo tiene SSD o HDD.", desc: "Confirmar unidad de estado sólido.", cmd: "dfrgui", guide: ["Abrir dfrgui y verificar la columna Tipo de medio."] },
+                    { id: "chk_disco_cap", label: "Consultar capacidad y espacio libre en disco C:.", desc: "Mínimo 20% de espacio libre para Windows.", guide: ["Abrir Win + E > Este equipo y revisar barra de C:."] },
+                    { id: "chk_estabilidad", label: "Revisar si el equipo está lento o se bloquea.", desc: "Auditar lentitud o congelamientos.", cmd: "perfmon /rel", guide: ["Revisar el historial de confiabilidad con perfmon /rel."] }
                 ]
             },
             {
                 title: "D. Sistema Operativo, Mantenimiento Lógico y Red",
                 icon: "shield-alert",
                 items: [
-                    { 
-                        id: "chk_scannow", 
-                        label: "Se realizó verificación de archivos del sistema (SFC /SCANNOW desde CMD).", 
-                        desc: "Ejecución del comando en consola con privilegios de Administrador para reparar archivos corruptos.",
-                        warning: "Debes abrir la consola CMD obligatoriamente como Administrador; de lo contrario saldrá error de privilegios.",
-                        guide: [
-                            "Presione tecla Windows, escriba <strong>cmd</strong>, clic derecho y <strong>Ejecutar como Administrador</strong>.",
-                            "Copie y pegue el comando a continuación y presione Enter.",
-                            "Espere que finalice al 100% hasta confirmar la reparación de archivos."
-                        ],
-                        cmd: "sfc /scannow"
-                    },
-                    { 
-                        id: "chk_temporales", 
-                        label: "Se realizó limpieza de archivos temporales del sistema.", 
-                        desc: "Eliminación de archivos en carpetas %temp%, temp y Prefetch.",
-                        guide: [
-                            "Ejecute el comando para abrir la carpeta temporal del usuario.",
-                            "Presione <strong>Ctrl + E</strong>, luego <strong>Shift + Supr</strong> para eliminar todo (omita los que estén en uso).",
-                            "Abra también la herramienta <strong>cleanmgr</strong> para liberar espacio."
-                        ],
-                        cmd: "%temp%"
-                    },
-                    { 
-                        id: "chk_updates", 
-                        label: "Comprobar si Windows presenta actualizaciones pendientes en Windows Update.", 
-                        desc: "Validar parches de seguridad y reiniciar si el sistema lo requiere.",
-                        guide: [
-                            "Abra Windows Update con el atajo a continuación y haga clic en 'Buscar actualizaciones'.",
-                            "Instale parches de seguridad y reinicie el equipo si lo solicita."
-                        ],
-                        cmd: "control /name Microsoft.WindowsUpdate"
-                    },
-                    { 
-                        id: "chk_antivirus", 
-                        label: "Cuenta con antivirus activo, residente y actualizado.", 
-                        desc: "Verificar motor de base de datos de firmas al día y protección en tiempo real.",
-                        warning: "Si el equipo no tiene antivirus o está vencido, márquelo como 'PENDIENTE' y clasifique el reporte como Prioridad Alta.",
-                        guide: [
-                            "Verifique el icono del antivirus en la bandeja del sistema (junto a la hora).",
-                            "Abra el escudo y confirme que diga 'Su dispositivo está protegido'."
-                        ]
-                    },
-                    { 
-                        id: "chk_office", 
-                        label: "Cuenta con licencia de Microsoft Office / 365 activa.", 
-                        desc: "Comprobar suscripción corporativa sin avisos de activación pendiente.",
-                        guide: [
-                            "Abra Word o Excel, vaya a <strong>Archivo</strong> > <strong>Cuenta</strong>.",
-                            "Verifique que la licencia esté activa bajo la cuenta corporativa de FRIOCOSTA."
-                        ]
-                    },
-                    { 
-                        id: "chk_correo", 
-                        label: "Cuenta con correo corporativo y firma institucional configurada.", 
-                        desc: "Verificar cliente Outlook y firma de correo oficial adaptada a FRIOCOSTA.",
-                        guide: [
-                            "Abra Microsoft Outlook y verifique la recepción y envío de correos corporativos.",
-                            "Haga clic en 'Nuevo correo' y rectifique que aparezca la firma oficial de FRIOCOSTA."
-                        ]
-                    },
-                    { 
-                        id: "chk_nube", 
-                        label: "Se rectificó que los archivos de trabajo están sincronizados en la nube.", 
-                        desc: "Sincronización activa de OneDrive / SharePoint corporativo.",
-                        warning: "Asegúrate de que el usuario no guarde información crítica solo en la raíz de C:; debe estar bajo la carpeta sincronizada por OneDrive.",
-                        guide: [
-                            "Verifique la nube azul de OneDrive junto al reloj.",
-                            "Confirme que diga 'Los archivos están actualizados'."
-                        ]
-                    },
-                    { 
-                        id: "chk_dominio", 
-                        label: "Se rectificó que el equipo está en dominio y con cuenta protegida.", 
-                        desc: "Equipo integrado a Active Directory / Azure AD con políticas de contraseñas activas.",
-                        guide: [
-                            "Ejecute el comando para revisar a qué dominio pertenece el computador.",
-                            "Confirme que pertenezca a la red corporativa y no al grupo genérico 'WORKGROUP'."
-                        ],
-                        cmd: "whoami"
-                    }
+                    { id: "chk_scannow", label: "Se realizó SFC /SCANNOW desde CMD.", desc: "Reparación de archivos de sistema en consola Admin.", cmd: "sfc /scannow", guide: ["Abrir CMD como Administrador y ejecutar sfc /scannow."] },
+                    { id: "chk_temporales", label: "Se realizó limpieza de archivos temporales.", desc: "Vaciar %temp% y cleanmgr.", cmd: "%temp%", guide: ["Borrar temporales de usuario y ejecutar Liberador de espacio."] },
+                    { id: "chk_updates", label: "Comprobar actualizaciones de Windows Update.", desc: "Validar parches de seguridad.", cmd: "control /name Microsoft.WindowsUpdate", guide: ["Instalar parches acumulativos críticos."] },
+                    { id: "chk_antivirus", label: "Cuenta con antivirus activo y actualizado.", desc: "Protección en tiempo real activa.", guide: ["Verificar escudo en verde en la barra de tareas."] },
+                    { id: "chk_office", label: "Cuenta con licencia Office / 365 activa.", desc: "Licenciamiento legal empresarial.", guide: ["Abrir Word > Cuenta y validar producto activo."] },
+                    { id: "chk_correo", label: "Cuenta con correo corporativo y firma institucional.", desc: "Outlook configurado con plantilla oficial.", guide: ["Crear nuevo correo y comprobar firma FRIOCOSTA."] },
+                    { id: "chk_nube", label: "Se rectificó que los archivos están en la nube.", desc: "Sincronización activa de OneDrive.", guide: ["Confirmar nube azul con check verde junto a la hora."] },
+                    { id: "chk_dominio", label: "Se rectificó equipo en dominio y cuenta protegida.", desc: "Equipo en Azure AD o Active Directory.", cmd: "whoami", guide: ["Verificar que pertenezca al dominio oficial."] }
                 ]
             }
         ];
 
+        // Mantenimientos Programados (Gestor en LocalStorage)
+        let mantenimientosProgramados = [];
+
+        function cargarProgramados() {
+            const data = localStorage.getItem('fc_mantenimientos_programados');
+            if (data) {
+                try {
+                    mantenimientosProgramados = JSON.parse(data);
+                } catch (e) {
+                    mantenimientosProgramados = [];
+                }
+            } else {
+                // Datos de ejemplo iniciales
+                mantenimientosProgramados = [
+                    { id: 1, fecha: "2026-11-10", sede: "Cartagena", hostname: "FC-CTG-004", usuario: "Logística / Bodega", tarea: "Mantenimiento Preventivo Semestral", tecnico: "Carlos M.", prioridad: "Normal", notas: "Llevar soplador", completado: false },
+                    { id: 2, fecha: "2026-11-15", sede: "Bogota", hostname: "FC-BOG-018", usuario: "Contabilidad", tarea: "Cambio de Disco a SSD", tecnico: "Andrés R.", prioridad: "Alta", notas: "Clonar disco previo respaldo", completado: false }
+                ];
+                guardarProgramadosStorage();
+            }
+            renderTablaProgramados();
+        }
+
+        function guardarProgramadosStorage() {
+            localStorage.setItem('fc_mantenimientos_programados', JSON.stringify(mantenimientosProgramados));
+        }
+
+        function agregarMantenimientoProgramado(e) {
+            e.preventDefault();
+            const nuevo = {
+                id: Date.now(),
+                fecha: document.getElementById('progFecha').value,
+                sede: document.getElementById('progSede').value,
+                hostname: document.getElementById('progHostname').value.trim(),
+                usuario: document.getElementById('progUsuario').value.trim(),
+                tarea: document.getElementById('progTipo').value,
+                tecnico: document.getElementById('progTecnico').value.trim(),
+                prioridad: document.getElementById('progPrioridad').value,
+                notas: document.getElementById('progNotas').value.trim(),
+                completado: false
+            };
+
+            mantenimientosProgramados.push(nuevo);
+            guardarProgramadosStorage();
+            renderTablaProgramados();
+            document.getElementById('formProgramado').reset();
+
+            showToast("Mantenimiento programado con éxito");
+        }
+
+        function toggleCompletadoProgramado(id) {
+            const item = mantenimientosProgramados.find(m => m.id === id);
+            if (item) {
+                item.completado = !item.completado;
+                guardarProgramadosStorage();
+                renderTablaProgramados();
+            }
+        }
+
+        function eliminarProgramado(id) {
+            if (confirm("¿Desea eliminar esta programación técnica?")) {
+                mantenimientosProgramados = mantenimientosProgramados.filter(m => m.id !== id);
+                guardarProgramadosStorage();
+                renderTablaProgramados();
+            }
+        }
+
+        function renderTablaProgramados() {
+            const tbody = document.getElementById('tablaProgramadosBody');
+            tbody.innerHTML = '';
+            document.getElementById('totalProgramadosCount').innerText = mantenimientosProgramados.length;
+
+            if (mantenimientosProgramados.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center p-6 text-slate-400">No hay mantenimientos programados registrados.</td></tr>`;
+                return;
+            }
+
+            // Ordenar por fecha
+            mantenimientosProgramados.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+
+            mantenimientosProgramados.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = item.completado ? "bg-slate-50 opacity-60 hover:bg-slate-100 transition-colors" : "hover:bg-slate-50 transition-colors";
+
+                const badgePrioridad = item.prioridad === 'Urgente' 
+                    ? '<span class="bg-red-100 text-red-700 font-bold px-2 py-0.5 rounded text-[10px]">Urgente</span>' 
+                    : (item.prioridad === 'Alta' ? '<span class="bg-amber-100 text-amber-700 font-bold px-2 py-0.5 rounded text-[10px]">Alta</span>' : '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[10px]">Normal</span>');
+
+                tr.innerHTML = `
+                    <td class="p-3">
+                        <button onclick="toggleCompletadoProgramado(${item.id})" class="text-xs px-2 py-1 rounded font-semibold ${item.completado ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'}">
+                            ${item.completado ? '✓ Completado' : '⏳ Pendiente'}
+                        </button>
+                    </td>
+                    <td class="p-3 font-semibold text-slate-700">${item.fecha}</td>
+                    <td class="p-3 font-medium">${item.sede}</td>
+                    <td class="p-3 font-mono font-bold text-blue-900">${item.hostname}</td>
+                    <td class="p-3">${item.usuario}</td>
+                    <td class="p-3">
+                        <div class="font-semibold text-slate-800">${item.tarea}</div>
+                        ${item.notas ? `<div class="text-[10px] text-slate-500 italic mt-0.5">${item.notas}</div>` : ''}
+                    </td>
+                    <td class="p-3">${item.tecnico} <div class="mt-0.5">${badgePrioridad}</div></td>
+                    <td class="p-3 text-center">
+                        <button onclick="eliminarProgramado(${item.id})" class="text-red-500 hover:text-red-700 p-1" title="Eliminar">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            lucide.createIcons();
+        }
+
+        function exportProgramadosToExcel() {
+            if (mantenimientosProgramados.length === 0) {
+                showToast("No hay mantenimientos para exportar");
+                return;
+            }
+
+            const excelRows = [
+                ["FRIOCOSTA - SISTEMAS TIC"],
+                ["CRONOGRAMA DE MANTENIMIENTOS TÉCNICOS PROGRAMADOS"],
+                ["Fecha de Extracción:", new Date().toISOString().split('T')[0]],
+                [""],
+                ["ESTADO", "FECHA PROGRAMADA", "SEDE", "HOSTNAME", "USUARIO/ÁREA", "TAREA A REALIZAR", "TÉCNICO ASIGNADO", "PRIORIDAD", "NOTAS"]
+            ];
+
+            mantenimientosProgramados.forEach(m => {
+                excelRows.push([
+                    m.completado ? "COMPLETADO" : "PENDIENTE",
+                    m.fecha,
+                    m.sede,
+                    m.hostname,
+                    m.usuario,
+                    m.tarea,
+                    m.tecnico,
+                    m.prioridad,
+                    m.notas || "Ninguna"
+                ]);
+            });
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(excelRows);
+            ws['!cols'] = [{ wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 18 }, { wch: 25 }, { wch: 35 }, { wch: 20 }, { wch: 12 }, { wch: 30 }];
+            XLSX.utils.book_append_sheet(wb, ws, "Mantenimientos_Programados");
+            saveWorkbook(wb, `Cronograma_Mantenimientos_TIC_${new Date().toISOString().split('T')[0]}.xlsx`, false);
+        }
+
+        // Renderizado del Checklist
         document.addEventListener('DOMContentLoaded', () => {
             const now = new Date();
             const year = now.getFullYear();
@@ -507,6 +957,7 @@
             document.getElementById('currentDateDisplay').innerText = `${day}/${month}/${year}`;
 
             renderSections();
+            cargarProgramados();
             lucide.createIcons();
         });
 
@@ -514,7 +965,7 @@
             const container = document.getElementById('sectionsContainer');
             container.innerHTML = '';
 
-            checkSections.forEach((section) => {
+            checkSections.forEach((section, si) => {
                 const sectionCard = document.createElement('div');
                 sectionCard.className = "bg-white rounded-2xl p-6 card-shadow border border-slate-100 space-y-4";
                 
@@ -527,23 +978,15 @@
                         </li>
                     `).join('');
 
-                    const warningBoxHTML = item.warning ? `
-                        <div class="mt-2.5 bg-amber-50 border-l-4 border-amber-500 p-2.5 rounded-r-xl flex items-start gap-2 text-amber-900 text-xs">
-                            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5"></i>
-                            <div><strong>Advertencia / Qué NO hacer:</strong> ${item.warning}</div>
-                        </div>
-                    ` : '';
-
                     const cmdBoxHTML = item.cmd ? `
                         <div class="mt-3 bg-slate-900 text-slate-100 p-2.5 rounded-xl flex items-center justify-between gap-2 border border-slate-800">
                             <div class="flex items-center gap-2 overflow-x-auto mono text-xs text-emerald-400">
                                 <span class="text-slate-500 font-bold">$</span>
                                 <code>${item.cmd}</code>
                             </div>
-                            <button type="button" onclick="copyToClipboard('${item.cmd}')" 
-                                class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all flex-shrink-0 active:scale-95 shadow-sm">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                <span>Copiar</span>
+                            <button type="button" data-cmd="${item.cmd.replace(/"/g, '&quot;')}" onclick="copyToClipboard(this.dataset.cmd)" 
+                                class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all flex-shrink-0">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar
                             </button>
                         </div>
                     ` : '';
@@ -554,10 +997,10 @@
                                 <div class="flex items-start gap-3">
                                     <div class="flex items-center h-6">
                                         <input type="checkbox" id="${item.id}" onchange="updateProgress()" 
-                                            class="checklist-input custom-checkbox w-5 h-5 text-[#003399] rounded border-slate-300 focus:ring-[#003399] cursor-pointer transition-all">
+                                            class="checklist-input custom-checkbox w-5 h-5 text-[#003399] rounded border-slate-300 cursor-pointer">
                                     </div>
                                     <div>
-                                        <label for="${item.id}" class="text-sm font-semibold text-slate-800 cursor-pointer hover:text-[#003399] transition-colors">
+                                        <label for="${item.id}" class="text-sm font-semibold text-slate-800 cursor-pointer">
                                             ${item.label}
                                         </label>
                                         <p class="text-xs text-slate-500 mt-0.5">${item.desc}</p>
@@ -565,41 +1008,35 @@
                                 </div>
                                 <div class="sm:self-center flex items-center gap-2">
                                     <button type="button" onclick="toggleGuide('${item.id}')" 
-                                        class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#003399] border border-blue-200 transition-all flex items-center gap-1.5 shadow-sm active:scale-95">
+                                        class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-blue-50 text-[#003399] border border-blue-200 flex items-center gap-1.5">
                                         <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
-                                        <span>Guía y Pasos</span>
+                                        <span>Guía</span>
                                         <i data-lucide="chevron-down" id="arrow-${item.id}" class="w-3.5 h-3.5 transition-transform duration-200"></i>
                                     </button>
-                                    <span id="badge-${item.id}" class="text-[10px] font-bold tracking-wide px-2.5 py-1 rounded-full bg-slate-200 text-slate-600 transition-all min-w-[75px] text-center">
+                                    <span id="badge-${item.id}" class="text-[10px] font-bold tracking-wide px-2.5 py-1 rounded-full bg-slate-200 text-slate-600 min-w-[75px] text-center">
                                         PENDIENTE
                                     </span>
                                 </div>
                             </div>
 
-                            <!-- Panel Didáctico Paso a Paso Desplegable -->
-                            <div id="guide-${item.id}" class="hidden mt-3 pt-3 border-t border-slate-200/80 bg-white p-3.5 rounded-xl border space-y-2">
-                                <div class="flex items-center gap-1.5 text-xs font-bold text-[#003399] uppercase tracking-wide">
-                                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-                                    Procedimiento sugerido para pasantes:
-                                </div>
-                                <ul class="space-y-2">
-                                    ${guideStepsHTML}
-                                </ul>
+                            <div id="guide-${item.id}" class="hidden mt-3 pt-3 border-t border-slate-200 bg-white p-3.5 rounded-xl border space-y-2">
+                                <div class="text-xs font-bold text-[#003399] uppercase tracking-wide">Procedimiento sugerido:</div>
+                                <ul class="space-y-2">${guideStepsHTML}</ul>
                                 ${cmdBoxHTML}
-                                ${warningBoxHTML}
                             </div>
                         </div>
                     `;
                 });
 
                 sectionCard.innerHTML = `
-                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
-                        <i data-lucide="${section.icon}" class="w-5 h-5 text-[#003399]"></i>
-                        ${section.title}
-                    </h2>
-                    <div class="space-y-3">
-                        ${itemsHTML}
-                    </div>
+                    <button type="button" class="acc-head w-full flex items-center gap-3 text-left" onclick="toggleSection(${si})" aria-expanded="true" id="sec-head-${si}">
+                        <span class="w-9 h-9 rounded-xl bg-blue-50 text-[#003399] flex items-center justify-center flex-shrink-0"><i data-lucide="${section.icon}" class="w-5 h-5"></i></span>
+                        <span class="flex-1 text-base font-bold text-slate-800">${section.title}</span>
+                        <span id="sec-count-${si}" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0/${section.items.length}</span>
+                        <i data-lucide="chevron-down" class="acc-arrow w-5 h-5 text-slate-400"></i>
+                    </button>
+                    <div class="mini-bar"><i id="sec-bar-${si}"></i></div>
+                    <div class="acc-body" id="sec-body-${si}"><div><div class="space-y-3 pt-1">${itemsHTML}</div></div></div>
                 `;
                 container.appendChild(sectionCard);
             });
@@ -617,22 +1054,8 @@
             }
         }
 
-        function toggleQuickShortcuts() {
-            const panel = document.getElementById('quickShortcutsPanel');
-            panel.classList.toggle('hidden');
-        }
-
         function copyToClipboard(text) {
             navigator.clipboard.writeText(text).then(() => {
-                showToast(`Copiado: ${text}`);
-            }).catch(() => {
-                // Fallback
-                const tempInput = document.createElement("input");
-                tempInput.value = text;
-                document.body.appendChild(tempInput);
-                tempInput.select();
-                document.execCommand("copy");
-                document.body.removeChild(tempInput);
                 showToast(`Copiado: ${text}`);
             });
         }
@@ -641,29 +1064,25 @@
             const toast = document.getElementById('copyToast');
             document.getElementById('toastMsg').innerText = msg;
             toast.classList.remove('hidden');
-            setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 2200);
+            setTimeout(() => toast.classList.add('hidden'), 2200);
         }
 
         function updateProgress() {
             const allInputs = document.querySelectorAll('.checklist-input');
             let checked = 0;
-
             allInputs.forEach(input => {
                 const badge = document.getElementById(`badge-${input.id}`);
                 if (input.checked) {
                     checked++;
                     if (badge) {
                         badge.innerText = "CUMPLIDO";
-                        badge.className = "text-[10px] font-bold tracking-wide px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 transition-all min-w-[75px] text-center";
+                        badge.className = "text-[10px] font-bold tracking-wide px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 min-w-[75px] text-center";
                     }
                 } else if (badge) {
                     badge.innerText = "PENDIENTE";
-                    badge.className = "text-[10px] font-bold tracking-wide px-2.5 py-1 rounded-full bg-slate-200 text-slate-600 transition-all min-w-[75px] text-center";
+                    badge.className = "text-[10px] font-bold tracking-wide px-2.5 py-1 rounded-full bg-slate-200 text-slate-600 min-w-[75px] text-center";
                 }
             });
-
             const percent = allInputs.length > 0 ? Math.round((checked / allInputs.length) * 100) : 0;
             document.getElementById('progressBar').style.width = `${percent}%`;
             document.getElementById('progressPercentage').innerText = `${percent}% Completado`;
@@ -673,7 +1092,6 @@
             const inspector = document.getElementById('inspectorName').value.trim();
             const sede = document.getElementById('sedeSelect').value;
             const tipoRevision = document.getElementById('tipoRevisionSelect').value;
-            
             const pcHostname = document.getElementById('pcHostname').value.trim();
             const assignedUser = document.getElementById('assignedUser').value.trim();
             const pcBrandModel = document.getElementById('pcBrandModel').value.trim();
@@ -682,49 +1100,29 @@
             const issuePriority = document.getElementById('issuePriority').value;
             const observaciones = document.getElementById('generalObservations').value.trim();
 
-            if (!inspector) {
-                alert("Por favor ingrese el Nombre del Técnico / Pasante.");
-                document.getElementById('inspectorName').focus();
-                return;
-            }
-            if (!sede) {
-                alert("Por favor seleccione una Sede.");
-                document.getElementById('sedeSelect').focus();
-                return;
-            }
-            if (!tipoRevision) {
-                alert("Por favor seleccione el Tipo de Revisión.");
-                document.getElementById('tipoRevisionSelect').focus();
-                return;
-            }
-            if (!pcHostname || !assignedUser || !pcSerial) {
-                alert("Por favor complete los datos obligatorios del equipo (Nombre del equipo, Usuario responsable y Serial).");
+            if (!inspector || !sede || !tipoRevision || !pcHostname || !assignedUser || !pcSerial) {
+                showToast("Complete los campos obligatorios de la ficha");
+                switchTab('tab-checklist');
                 return;
             }
 
             const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            const dateStr = `${year}-${month}-${day}`;
-            const timeStr = now.toLocaleTimeString();
+            const dateStr = now.toISOString().split('T')[0];
 
-            // Estructura de filas para el archivo Excel organizado
             const reportData = [
                 ["FRIOCOSTA - SISTEMAS TIC"],
                 ["INFORME INTEGRAL DE REVISIÓN Y MANTENIMIENTO TÉCNICO DE COMPUTADORES"],
                 [""],
-                ["DATOS DE AUDITORÍA Y CONTROL"],
-                ["Fecha de Revisión:", dateStr, "Hora de Generación:", timeStr],
+                ["Fecha de Revisión:", dateStr, "Hora:", now.toLocaleTimeString()],
                 ["Técnico Inspector / Pasante:", inspector, "Sede:", sede],
                 ["Tipo de Revisión:", tipoRevision, "Prioridad / Criticidad:", issuePriority],
-                [""],
-                ["DATOS DE INVENTARIO DEL EQUIPO"],
-                ["Nombre de Equipo (Host):", pcHostname, "Usuario Asignado:", assignedUser],
+                ["Hostname:", pcHostname, "Usuario Asignado:", assignedUser],
                 ["Marca / Modelo:", pcBrandModel, "Serial / Placa:", pcSerial],
-                ["Estado Físico General:", pcGeneralStatus, "Observaciones Técnicas:", observaciones || "Sin observaciones"],
+                ["Estado Físico:", pcGeneralStatus, "Observaciones:", observaciones || "Ninguna"],
+                ["Tipo de equipo:", document.getElementById("pcTipo").value, "RAM:", document.getElementById("pcRam").value],
+                ["Procesador:", document.getElementById("pcCpu").value, "Almacenamiento:", document.getElementById("pcDisk").value],
                 [""],
-                ["SECCIÓN", "ÍTEM / PARÁMETRO EVALUADO", "ESTADO", "VERIFICACIÓN"]
+                ["SECCIÓN", "ÍTEM EVALUADO", "ESTADO", "VERIFICACIÓN"]
             ];
 
             let totalItems = 0;
@@ -735,12 +1133,7 @@
                     totalItems++;
                     const isChecked = document.getElementById(item.id).checked;
                     if (isChecked) totalChecked++;
-                    reportData.push([
-                        sec.title,
-                        item.label,
-                        isChecked ? "CUMPLIDO" : "PENDIENTE",
-                        isChecked ? "SI" : "NO"
-                    ]);
+                    reportData.push([sec.title, item.label, isChecked ? "CUMPLIDO" : "PENDIENTE", isChecked ? "SI" : "NO"]);
                 });
             });
 
@@ -751,34 +1144,496 @@
             reportData.push(["Total Parámetros Cumplidos:", totalChecked]);
             reportData.push(["Porcentaje de Cumplimiento:", `${score}%`]);
 
-            // Crear el libro de trabajo y hoja
             const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.aoa_to_sheet(reportData);
-
-            // Anchos de columna optimizados
-            ws['!cols'] = [
-                { wch: 35 }, 
-                { wch: 70 }, 
-                { wch: 16 }, 
-                { wch: 16 }  
-            ];
-
+            ws['!cols'] = [{ wch: 35 }, { wch: 70 }, { wch: 16 }, { wch: 16 }];
             XLSX.utils.book_append_sheet(wb, ws, "Revision_Tecnica");
 
-            // Nomenclatura del archivo con usuario, sede y fecha
             const sanitize = (txt) => txt.replace(/[^a-zA-Z0-9]/g, "_");
             const fileName = `Informe_Revision_TIC_${sanitize(assignedUser || pcHostname)}_${sanitize(sede)}_${dateStr}.xlsx`;
+            saveWorkbook(wb, fileName, true);
 
-            XLSX.writeFile(wb, fileName);
-
-            // Modal de confirmación
-            document.getElementById('modalMessage').innerHTML = `El reporte se ha generado y descargado exitosamente:<br><strong class="text-[#003399] font-mono text-xs block mt-2">${fileName}</strong>`;
-            document.getElementById('successModal').classList.remove('hidden');
+            
+            
         }
 
         function closeModal() {
             document.getElementById('successModal').classList.add('hidden');
         }
     </script>
+<script>
+/* ===== Mejoras del portal ===== */
+const $id = (i) => document.getElementById(i);
+const TABS = ['tab-checklist', 'tab-programados', 'tab-tools', 'tab-kb', 'tab-rules', 'tab-inventario'];
+const FIELDS = ['inspectorName', 'sedeSelect', 'tipoRevisionSelect', 'pcHostname', 'assignedUser', 'pcBrandModel', 'pcSerial', 'pcGeneralStatus', 'issuePriority', 'generalObservations'];
+let prevPct = 0, toastTimer = null, resetArmed = null;
+
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function recall(k, d) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch (e) { return d; } }
+
+/* Pestañas con entrada animada */
+function switchTab(tabId) {
+    if (!$id(tabId)) tabId = 'tab-checklist';
+    document.querySelectorAll('.tab-content').forEach(el => { el.classList.add('hidden'); el.classList.remove('enter'); });
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'border-[#003399]', 'text-[#003399]');
+        btn.classList.add('border-transparent', 'text-slate-500');
+    });
+    const sec = $id(tabId);
+    sec.classList.remove('hidden');
+    [...sec.children].forEach((c, i) => c.style.animationDelay = (i * 70) + 'ms');
+    sec.classList.add('enter');
+    const b = $id('btn-' + tabId);
+    if (b) { b.classList.add('active', 'border-[#003399]', 'text-[#003399]'); b.classList.remove('border-transparent', 'text-slate-500'); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }
+    if (location.hash !== '#' + tabId) history.replaceState(null, '', '#' + tabId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    lucide.createIcons();
+}
+
+/* Avisos y portapapeles */
+function showToast(msg) {
+    const t = $id('copyToast');
+    $id('toastMsg').innerText = msg;
+    t.classList.remove('hidden', 'toast-in'); void t.offsetWidth; t.classList.add('toast-in');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+}
+function copyToClipboard(text) {
+    const ok = () => showToast('Copiado: ' + text);
+    const fallback = () => {
+        const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { showToast('Selecciona y copia el comando manualmente'); }
+        ta.remove();
+    };
+    try { navigator.clipboard.writeText(text).then(ok, fallback); } catch (e) { fallback(); }
+}
+
+/* Contadores animados */
+function animateNum(id, to, suffix) {
+    const el = $id(id); if (!el) return;
+    const from = parseInt(el.dataset.v || '0', 10); el.dataset.v = to;
+    const t0 = performance.now(), d = 650;
+    (function f(t) {
+        const p = Math.min((t - t0) / d, 1);
+        el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))) + (suffix || '');
+        if (p < 1) requestAnimationFrame(f);
+    })(t0);
+}
+
+/* Confeti al completar la revisión */
+function confetti() {
+    const colors = ['#003399', '#f59e0b', '#10b981', '#ef4444', '#6366f1'];
+    for (let i = 0; i < 46; i++) {
+        const c = document.createElement('i'); c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw'; c.style.background = colors[i % colors.length];
+        c.style.setProperty('--x', (Math.random() * 160 - 80) + 'px'); c.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg');
+        c.style.setProperty('--d', (1.8 + Math.random() * 1.6) + 's');
+        document.body.appendChild(c); setTimeout(() => c.remove(), 3600);
+    }
+}
+
+/* Checklist: progreso, secciones y guardado */
+function updateProgress() {
+    const inputs = [...document.querySelectorAll('.checklist-input')]; let checked = 0; const state = {};
+    inputs.forEach(i => {
+        const b = $id('badge-' + i.id), card = i.closest('.rounded-xl');
+        if (i.checked) { checked++; state[i.id] = 1; }
+        if (card) card.classList.toggle('item-done', i.checked);
+        if (b) {
+            b.innerText = i.checked ? 'CUMPLIDO' : 'PENDIENTE';
+            b.className = 'text-[10px] font-bold tracking-wide px-2.5 py-1 rounded-full min-w-[75px] text-center transition-colors ' + (i.checked ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600');
+        }
+    });
+    const pct = inputs.length ? Math.round(checked / inputs.length * 100) : 0;
+    $id('progressBar').style.width = pct + '%';
+    $id('progressPercentage').innerText = pct + '% Completado';
+    checkSections.forEach((s, si) => {
+        const done = s.items.filter(it => $id(it.id) && $id(it.id).checked).length;
+        const c = $id('sec-count-' + si), bar = $id('sec-bar-' + si);
+        if (c) { c.textContent = done + '/' + s.items.length; c.className = 'text-xs font-bold px-2.5 py-1 rounded-full transition-colors ' + (done === s.items.length ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'); }
+        if (bar) bar.style.width = (done / s.items.length * 100) + '%';
+    });
+    animateNum('dashCheck', pct, '%');
+    if (pct === 100 && prevPct < 100) { confetti(); showToast('¡Revisión completa! Ya puedes extraer el informe'); }
+    prevPct = pct;
+    store('fc_checklist', state);
+}
+function toggleSection(si) {
+    const body = $id('sec-body-' + si), head = $id('sec-head-' + si);
+    const closed = body.classList.toggle('closed'); head.setAttribute('aria-expanded', String(!closed));
+}
+function toggleGuide(itemId) {
+    const panel = $id('guide-' + itemId), arrow = $id('arrow-' + itemId);
+    const show = panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', !show); panel.classList.toggle('guide-open', show);
+    if (arrow) arrow.classList.toggle('rotate-180', show);
+}
+
+/* Borrador de la ficha */
+function saveDraft() { const d = {}; FIELDS.forEach(f => { const el = $id(f); if (el) d[f] = el.value; }); store('fc_draft', d); }
+function resetRevision() {
+    const btn = $id('btnReset');
+    if (!resetArmed) {
+        btn.querySelector('span').textContent = '¿Seguro? Pulsa otra vez';
+        resetArmed = setTimeout(() => { resetArmed = null; btn.querySelector('span').textContent = 'Nueva revisión'; }, 3000);
+        return;
+    }
+    clearTimeout(resetArmed); resetArmed = null; btn.querySelector('span').textContent = 'Nueva revisión';
+    FIELDS.forEach(f => { const el = $id(f); if (!el) return; if (el.tagName === 'SELECT') el.selectedIndex = (f === 'pcGeneralStatus' || f === 'issuePriority') ? (f === 'pcGeneralStatus' ? 1 : 0) : 0; else el.value = ''; });
+    document.querySelectorAll('.checklist-input').forEach(i => i.checked = false);
+    prevPct = 0; updateProgress(); saveDraft(); showToast('Formulario listo para una nueva revisión');
+}
+
+/* Excel: descarga compatible con la página publicada */
+async function saveWorkbook(wb, filename, showModal) {
+    let saved = false;
+    try {
+        const dl = window.claude && await claude.use('downloads');
+        if (dl) { await dl.save({ filename, data: XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) }); saved = true; }
+        else { XLSX.writeFile(wb, filename); saved = true; }
+    } catch (e) {
+        if (e && e.code === 'declined') return;
+        try { XLSX.writeFile(wb, filename); saved = true; } catch (e2) { showToast('No se pudo generar el archivo'); return; }
+    }
+    if (!saved) return;
+    if (showModal) {
+        $id('modalMessage').innerHTML = 'Informe generado correctamente:<br><strong class="text-[#003399] font-mono text-xs block mt-2">' + filename + '</strong>';
+        $id('successModal').classList.remove('hidden');
+    } else showToast('Archivo exportado');
+}
+
+/* Panel de resumen y tabla programados */
+function updateDash() {
+    const pend = mantenimientosProgramados.filter(m => !m.completado);
+    animateNum('dashPend', pend.length); animateNum('dashUrg', pend.filter(m => m.prioridad === 'Urgente').length);
+    const next = pend.slice().sort((a, b) => new Date(a.fecha) - new Date(b.fecha))[0];
+    $id('dashNext').textContent = next ? next.fecha + ' · ' + next.sede : 'Sin citas';
+    const tb = $id('btn-tab-programados'); let bd = $id('badgeProg');
+    if (!bd) { bd = document.createElement('span'); bd.id = 'badgeProg'; bd.className = 'bg-amber-500 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5'; tb.appendChild(bd); }
+    bd.textContent = pend.length; bd.style.display = pend.length ? '' : 'none';
+}
+const _renderTabla = renderTablaProgramados;
+renderTablaProgramados = function () { _renderTabla(); updateDash(); };
+eliminarProgramado = function (id) {
+    const btn = event && event.currentTarget, tr = btn && btn.closest('tr');
+    if (btn && btn.dataset.armed !== '1') {
+        btn.dataset.armed = '1'; btn.innerHTML = '<span class="text-[10px] font-bold">¿Seguro?</span>';
+        setTimeout(() => { if (btn.isConnected) { btn.dataset.armed = ''; btn.innerHTML = '<i data-lucide="trash-2" class="w-4 h-4"></i>'; lucide.createIcons(); } }, 2500);
+        return;
+    }
+    if (tr) tr.classList.add('row-out');
+    setTimeout(() => {
+        mantenimientosProgramados = mantenimientosProgramados.filter(m => m.id !== id);
+        guardarProgramadosStorage(); renderTablaProgramados(); showToast('Programación eliminada');
+    }, 330);
+};
+
+/* Base de fallas: más casos, acordeón y búsqueda */
+const KB = [
+    ['El monitor no da video / Pantalla negra pero la torre enciende', ['Compruebe si el selector de fuente (Input/Source) del monitor está en HDMI o DisplayPort.', 'Si el computador tiene tarjeta de video dedicada, el cable debe ir conectado abajo a la gráfica, no arriba a la motherboard.', 'Desconecte la corriente y presione el botón de encendido por 20 segundos para descargar energía estática residual.']],
+    ['Microsoft Outlook se bloquea en «Cargando perfil...»', ['Presione Win + R y ejecute outlook.exe /safe para iniciar en Modo Seguro.', 'Desactive complementos pesados en Archivo > Opciones > Complementos > Complementos COM.']],
+    ['El equipo no tiene internet o la red está caída', ['Revise que el cable LAN esté firme y que los LEDs del puerto estén activos.', 'Ejecute ipconfig /flushdns y luego netsh winsock reset como Administrador.', 'Si otro equipo de la misma sede tampoco navega, escale el caso al switch o al proveedor.']],
+    ['El computador está muy lento o se congela', ['Abra el Administrador de tareas (Ctrl + Shift + Esc) y revise qué consume más CPU, RAM o disco.', 'Verifique el espacio libre en C: y limpie temporales.', 'Ejecute sfc /scannow; si el disco es HDD, evalúe el cambio a SSD.']],
+    ['La impresora no imprime o aparece «Sin conexión»', ['Verifique que esté encendida y conectada a la misma red o al cable USB.', 'Cancele la cola de impresión y reinicie el servicio «Cola de impresión» (Spooler).', 'Si persiste, reinstale el controlador desde el sitio del fabricante.']],
+    ['OneDrive no sincroniza los archivos', ['Compruebe que la sesión corporativa esté iniciada y sin icono de advertencia.', 'Revise que no haya nombres de archivo con caracteres no permitidos o rutas muy largas.', 'Pause y reanude la sincronización; como último paso, restablezca OneDrive.']]
+];
+function buildKB() {
+    const list = document.querySelector('#tab-kb .space-y-3'); if (!list) return;
+    const search = document.createElement('div');
+    search.innerHTML = '<div class="relative"><i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i><input id="kbSearch" type="search" placeholder="Buscar falla o síntoma..." class="w-full pl-9 pr-3 py-2.5 text-sm bg-white rounded-xl"></div>';
+    list.parentNode.insertBefore(search.firstChild, list);
+    list.innerHTML = KB.map((k, i) => '<div class="kb-item bg-white rounded-xl border border-slate-200 card-shadow" data-t="' + (k[0] + ' ' + k[1].join(' ')).toLowerCase().replace(/"/g, '') + '">' +
+        '<button type="button" class="w-full flex items-center gap-2 p-4 text-left" onclick="this.parentNode.classList.toggle(\'open\')"><i data-lucide="help-circle" class="w-4 h-4 text-[#003399] flex-shrink-0"></i><span class="flex-1 font-bold text-sm text-[#003399]">' + (i + 1) + '. ' + k[0] + '</span><i data-lucide="chevron-down" class="kb-arrow w-4 h-4 text-slate-400"></i></button>' +
+        '<div class="kb-body"><div><div class="text-xs text-slate-600 px-4 pb-4 pl-10 space-y-1.5">' + k[1].map(s => '<p>• ' + s + '</p>').join('') + '</div></div></div></div>').join('') +
+        '<p id="kbEmpty" class="hidden text-center text-sm text-slate-400 py-6">No encontramos esa falla. Prueba con otra palabra.</p>';
+    $id('kbSearch').addEventListener('input', e => {
+        const q = e.target.value.trim().toLowerCase(); let n = 0;
+        list.querySelectorAll('.kb-item').forEach(it => { const m = !q || it.dataset.t.includes(q); it.style.display = m ? '' : 'none'; if (m) n++; if (q && m) it.classList.add('open'); });
+        $id('kbEmpty').classList.toggle('hidden', n > 0);
+    });
+}
+
+/* Buscador de comandos */
+function buildCmdSearch() {
+    const grid = document.querySelector('#tab-tools .grid'); if (!grid) return;
+    const w = document.createElement('div');
+    w.innerHTML = '<div class="relative"><i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i><input id="cmdSearch" type="search" placeholder="Buscar comando (ej. dns, disco, red)..." class="w-full pl-9 pr-3 py-2.5 text-sm bg-white rounded-xl"></div>';
+    grid.parentNode.insertBefore(w.firstChild, grid);
+    $id('cmdSearch').addEventListener('input', e => {
+        const q = e.target.value.trim().toLowerCase();
+        grid.querySelectorAll(':scope > div').forEach(g => {
+            let vis = 0;
+            g.querySelectorAll('.bg-slate-50.rounded-xl').forEach(c => { const m = !q || c.textContent.toLowerCase().includes(q); c.style.display = m ? '' : 'none'; if (m) vis++; });
+            g.style.display = vis ? '' : 'none';
+        });
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const hdr = document.querySelector('header');
+    const setH = () => document.documentElement.style.setProperty('--hh', hdr.offsetHeight + 'px');
+    setH(); addEventListener('resize', setH);
+    const top = document.createElement('button'); top.id = 'toTop'; top.setAttribute('aria-label', 'Volver arriba'); top.innerHTML = '<i data-lucide="arrow-up" class="w-5 h-5"></i>';
+    top.onclick = () => scrollTo({ top: 0, behavior: 'smooth' }); document.body.appendChild(top);
+    addEventListener('scroll', () => { hdr.classList.toggle('scrolled', scrollY > 8); top.classList.toggle('show', scrollY > 500); }, { passive: true });
+    buildKB(); buildCmdSearch();
+    const st = recall('fc_checklist', {}); Object.keys(st).forEach(k => { const el = $id(k); if (el) el.checked = true; });
+    const dr = recall('fc_draft', {}); FIELDS.forEach(f => { const el = $id(f); if (el && dr[f] !== undefined && dr[f] !== '') el.value = dr[f]; });
+    FIELDS.forEach(f => { const el = $id(f); if (el) { el.addEventListener('input', saveDraft); el.addEventListener('change', saveDraft); } });
+    prevPct = 100; updateProgress(); prevPct = Object.keys(st).length === document.querySelectorAll('.checklist-input').length ? 100 : 0;
+    updateDash();
+    const h = location.hash.slice(1); switchTab(TABS.includes(h) ? h : 'tab-checklist');
+    window.scrollTo(0, 0);
+    addEventListener('hashchange', () => { const x = location.hash.slice(1); if (TABS.includes(x)) switchTab(x); });
+    lucide.createIcons();
+});
+
+</script>
+<script>
+/* ===== Inventario v2 ===== */
+FIELDS.push('pcTipo', 'pcRam', 'pcCpu', 'pcDisk');
+const SEDES = ['Bogota', 'Cartagena', 'Barranquilla', 'San Jeronimo', 'Buenavista', 'Agroindustria'];
+const sedeTxt = s => ({ Bogota: 'Bogotá', 'San Jeronimo': 'San Jerónimo' }[s] || s || 'Sin sede');
+const ESTADOS = ['Excelente', 'Bueno', 'Regular', 'Malo'];
+const TIPOS = ['Portátil', 'Escritorio', 'All-in-one', 'Servidor', 'Otro'];
+const TIPO_ICON = { 'Portátil': 'laptop', Escritorio: 'monitor', 'All-in-one': 'monitor', Servidor: 'server', Otro: 'cpu' };
+const EST_COL = { Excelente: '#10b981', Bueno: '#3b82f6', Regular: '#f59e0b', Malo: '#ef4444' };
+const EST_CLS = { Excelente: 'bg-emerald-100 text-emerald-700', Bueno: 'bg-blue-100 text-blue-700', Regular: 'bg-amber-100 text-amber-700', Malo: 'bg-red-100 text-red-700' };
+const esc2 = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dias = f => f ? Math.floor((Date.now() - new Date(f + 'T00:00:00')) / 86400000) : null;
+const hoyISO = () => new Date().toISOString().slice(0, 10);
+const ultima = e => (e.hist || []).reduce((m, h) => h.fecha > m ? h.fecha : m, '');
+const vencido = e => { const d = dias(ultima(e)); return d === null || d > 180; };
+const ramGB = e => { const m = String(e.ram || '').match(/\d+/); return m ? parseInt(m[0], 10) : 0; };
+const saludCol = s => s >= 75 ? '#10b981' : s >= 50 ? '#f59e0b' : '#ef4444';
+
+function migrar(e) {
+    e.id = e.id || ('eq' + Date.now() + Math.random().toString(36).slice(2, 6));
+    if (e.nombre === undefined) e.nombre = e.usuario || '';
+    if (e.modelo === undefined) { const p = String(e.marca || '').split(' '); e.marca = p.shift() || ''; e.modelo = p.join(' '); }
+    ['ram', 'cpu', 'disco', 'obs', 'serial', 'hostname', 'sede', 'foto', 'tipoEq'].forEach(k => { if (e[k] === undefined) e[k] = ''; });
+    e.estado = e.estado || 'Bueno';
+    if (!e.hist) e.hist = e.fecha ? [{ fecha: e.fecha, tipo: e.tipo || 'Revisión', tecnico: e.tecnico || '', cumpl: e.cumpl, nota: '' }] : [];
+    return e;
+}
+let inventario = recall('fc_inventario', []).map(migrar);
+let lastThumb = '', invView = recall('fc_inv_view', 'cards'), modalFoto = '';
+const persist = () => store('fc_inventario', inventario);
+
+function salud(e) {
+    let s = { Excelente: 100, Bueno: 80, Regular: 55, Malo: 25 }[e.estado] || 70;
+    const r = ramGB(e); if (r && r < 8) s -= 15; else if (r && r < 16) s -= 8;
+    if (/hdd/i.test(e.disco)) s -= 10;
+    const d = dias(ultima(e)); if (d === null || d > 180) s -= 20; else if (d > 120) s -= 10;
+    return Math.max(5, Math.min(100, s));
+}
+function alertasDe(e) {
+    const a = [], n = e.hostname || e.nombre || e.serial;
+    if (vencido(e)) a.push({ sev: 'red', txt: n + ': mantenimiento vencido o sin registro', prog: 'Mantenimiento Preventivo Semestral' });
+    if (e.estado === 'Malo') a.push({ sev: 'red', txt: n + ': estado malo, requiere intervención', prog: 'Mantenimiento Correctivo / Falla' });
+    const r = ramGB(e); if (r && r < 16) a.push({ sev: 'amber', txt: n + ': tiene ' + r + ' GB de RAM (la meta es 16 GB)', prog: 'Ampliación de Memoria RAM' });
+    if (/hdd/i.test(e.disco)) a.push({ sev: 'amber', txt: n + ': usa disco HDD, evaluar cambio a SSD', prog: 'Cambio de Disco a SSD' });
+    if (!e.foto) a.push({ sev: 'slate', txt: n + ': sin foto de evidencia', prog: '' });
+    return a;
+}
+
+/* Estilos del inventario */
+const st = document.createElement('style');
+st.textContent = '.eq-card{animation:rise .5s both;transition:transform .25s,box-shadow .25s}.eq-card:hover{transform:translateY(-5px);box-shadow:0 18px 34px -14px rgba(0,32,96,.3)}.eq-card:hover .eq-ph{transform:scale(1.07)}.eq-ph{transition:transform .5s}.chip{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:3px 8px;border-radius:99px;background:#f1f5f9;color:#475569}.hbar{height:6px;border-radius:99px;background:#e2e8f0;overflow:hidden}.hbar i{display:block;height:100%;width:0;border-radius:99px;transition:width .9s cubic-bezier(.2,.8,.2,1)}.seg{transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)}.vw-on{background:#003399;color:#fff}.vw-off{background:#fff;color:#64748b}';
+document.head.appendChild(st);
+
+/* Gráficas */
+function charts() {
+    const tot = inventario.length;
+    if (!tot) { $id('chEstado').innerHTML = '<p class="text-sm text-slate-400 py-6">Sin datos todavía.</p>'; $id('chSede').innerHTML = '<p class="text-sm text-slate-400 py-6 text-center">Sin datos todavía.</p>'; return; }
+    const R = 40, C = 2 * Math.PI * R; let off = 0, segs = '', leg = '';
+    ESTADOS.forEach(s => {
+        const n = inventario.filter(e => e.estado === s).length; if (!n) return;
+        const len = C * n / tot;
+        segs += '<circle class="seg" cx="60" cy="60" r="' + R + '" fill="none" stroke="' + EST_COL[s] + '" stroke-width="16" style="stroke-dasharray:0 ' + C + '" data-d="' + len + ' ' + C + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 60 60)"/>';
+        off += len; leg += '<div class="flex items-center gap-2 text-xs"><span class="w-3 h-3 rounded-full" style="background:' + EST_COL[s] + '"></span>' + s + ' <b>' + n + '</b></div>';
+    });
+    $id('chEstado').innerHTML = '<svg viewBox="0 0 120 120" class="w-36 h-36"><circle cx="60" cy="60" r="' + R + '" fill="none" stroke="#e2e8f0" stroke-width="16"/>' + segs + '<text x="60" y="60" text-anchor="middle" font-size="22" font-weight="800" fill="#1e293b">' + tot + '</text><text x="60" y="74" text-anchor="middle" font-size="8" fill="#64748b">equipos</text></svg><div class="space-y-1.5">' + leg + '</div>';
+    const cnt = {}; inventario.forEach(e => { const k = e.sede || ''; cnt[k] = (cnt[k] || 0) + 1; });
+    const mx = Math.max.apply(null, Object.values(cnt));
+    $id('chSede').innerHTML = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map(k => '<div class="flex items-center gap-3 text-xs"><span class="w-24 font-semibold text-slate-600 truncate">' + sedeTxt(k) + '</span><div class="hbar flex-1" style="height:10px"><i data-w="' + (cnt[k] / mx * 100) + '" style="background:#0f766e"></i></div><b class="w-6 text-right">' + cnt[k] + '</b></div>').join('');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        document.querySelectorAll('#chEstado .seg').forEach(c => c.style.strokeDasharray = c.dataset.d);
+        document.querySelectorAll('#chSede i[data-w]').forEach(b => b.style.width = b.dataset.w + '%');
+    }));
+}
+
+/* Alertas */
+function alerts(all) {
+    const ord = { red: 0, amber: 1, slate: 2 }, top = all.slice().sort((a, b) => ord[a.sev] - ord[b.sev]).slice(0, 8);
+    const col = { red: 'bg-red-50 border-red-200 text-red-800', amber: 'bg-amber-50 border-amber-200 text-amber-800', slate: 'bg-slate-50 border-slate-200 text-slate-600' };
+    $id('invAlerts').innerHTML = top.length ? top.map((a, i) => '<div class="border rounded-xl px-3 py-2 flex items-center gap-3 text-xs ' + col[a.sev] + '" style="animation:rowIn .4s ' + (i * 50) + 'ms both"><span class="flex-1 font-medium">' + esc2(a.txt) + '</span>' + (a.prog ? '<button data-prog="' + a.e.id + '" data-tipo="' + esc2(a.prog) + '" class="font-bold px-2.5 py-1 rounded-lg bg-white/80 border border-current">Programar</button>' : '<button data-open="' + a.e.id + '" class="font-bold px-2.5 py-1 rounded-lg bg-white/80 border border-current">Abrir ficha</button>') + '</div>').join('') + (all.length > 8 ? '<p class="text-[11px] text-slate-400 pt-1">Mostrando 8 de ' + all.length + ' alertas, las más urgentes primero.</p>' : '')
+        : '<div class="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">Todo en orden. No hay alertas pendientes.</div>';
+}
+
+/* Vistas */
+function fotoHTML(e, cls) { return e.foto ? '<img src="' + e.foto + '" alt="Foto del equipo" class="' + cls + ' object-cover">' : '<div class="' + cls + ' bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 flex items-center justify-center"><i data-lucide="' + (TIPO_ICON[e.tipoEq] || 'cpu') + '" class="w-8 h-8"></i></div>'; }
+function cardHTML(e, i) {
+    const s = salud(e), d = dias(ultima(e)), v = vencido(e);
+    return '<article class="eq-card bg-white rounded-2xl border border-slate-100 overflow-hidden cursor-pointer card-shadow" data-open="' + e.id + '" style="animation-delay:' + Math.min(i, 12) * 45 + 'ms">' +
+        '<div class="relative overflow-hidden h-32"><div class="eq-ph h-full">' + fotoHTML(e, 'w-full h-32') + '</div><span class="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full ' + EST_CLS[e.estado] + '">' + e.estado + '</span>' + (v ? '<span class="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-600 text-white">Vencido</span>' : '') + '</div>' +
+        '<div class="p-4 space-y-2.5"><div><div class="font-bold text-sm text-slate-800 truncate">' + esc2(e.nombre || 'Sin responsable') + '</div><div class="mono text-[11px] text-blue-800 truncate">' + esc2(e.hostname || e.serial) + ' · ' + esc2((e.marca + ' ' + e.modelo).trim() || 'Sin modelo') + '</div></div>' +
+        '<div class="flex flex-wrap gap-1.5">' + (e.ram ? '<span class="chip">RAM ' + esc2(e.ram) + '</span>' : '') + (e.cpu ? '<span class="chip">' + esc2(e.cpu) + '</span>' : '') + (e.disco ? '<span class="chip">' + esc2(e.disco) + '</span>' : '') + '<span class="chip">' + sedeTxt(e.sede) + '</span></div>' +
+        '<div><div class="flex justify-between text-[10px] font-semibold text-slate-500 mb-1"><span>Salud</span><span>' + s + '%</span></div><div class="hbar"><i data-w="' + s + '" style="background:' + saludCol(s) + '"></i></div></div>' +
+        '<div class="text-[10px] text-slate-500">Último mantenimiento: <b>' + (d === null ? 'sin registro' : d === 0 ? 'hoy' : 'hace ' + d + ' días') + '</b></div></div></article>';
+}
+function rowHTML(e) {
+    return '<tr class="cursor-pointer hover:bg-slate-50" data-open="' + e.id + '"><td class="p-3 font-semibold">' + esc2(e.nombre) + '</td><td class="p-3">' + esc2(e.tipoEq) + '</td><td class="p-3">' + esc2(e.marca) + '</td><td class="p-3">' + esc2(e.modelo) + '</td><td class="p-3">' + esc2(e.ram) + '</td><td class="p-3">' + esc2(e.cpu) + '</td><td class="p-3">' + esc2(e.disco) + '</td><td class="p-3 mono">' + esc2(e.serial) + '</td><td class="p-3"><span class="px-2 py-0.5 rounded font-bold text-[10px] ' + EST_CLS[e.estado] + '">' + e.estado + '</span></td><td class="p-3 max-w-[220px] truncate">' + esc2(e.obs) + '</td><td class="p-3">' + (e.foto ? '<img src="' + e.foto + '" alt="Foto" class="w-10 h-10 rounded-lg object-cover">' : '—') + '</td></tr>';
+}
+function renderInv() {
+    const q = $id('invSearch').value.trim().toLowerCase(), fs = $id('invFiltro').value, fe = $id('invEstado').value;
+    const list = inventario.filter(e => (!fs || e.sede === fs) && (!fe || e.estado === fe) && (!q || [e.nombre, e.hostname, e.serial, e.marca, e.modelo, e.cpu].join(' ').toLowerCase().includes(q)));
+    const al = inventario.flatMap(e => alertasDe(e).map(a => Object.assign({ e }, a)));
+    animateNum('invTotal', inventario.length);
+    animateNum('invSalud', inventario.length ? Math.round(inventario.reduce((a, e) => a + salud(e), 0) / inventario.length) : 0, '%');
+    animateNum('invVenc', inventario.filter(vencido).length);
+    animateNum('invAten', al.filter(a => a.sev !== 'slate').length);
+    charts(); alerts(al);
+    $id('vwCards').className = 'px-3 py-2 flex items-center gap-1.5 ' + (invView === 'cards' ? 'vw-on' : 'vw-off');
+    $id('vwTable').className = 'px-3 py-2 flex items-center gap-1.5 ' + (invView === 'table' ? 'vw-on' : 'vw-off');
+    let html;
+    if (!list.length) html = '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-400 text-sm">' + (inventario.length ? 'Ningún equipo coincide con tu búsqueda.' : 'Aún no hay equipos. Importa tu Excel, agrega uno con «Nuevo equipo» o extrae un informe en la pestaña 1.') + '</div>';
+    else if (invView === 'cards') html = '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">' + list.map(cardHTML).join('') + '</div>';
+    else html = '<div class="bg-white rounded-2xl p-3 card-shadow border border-slate-100 overflow-x-auto"><table class="w-full text-left text-xs border-collapse"><thead><tr class="bg-slate-100 text-slate-600 uppercase tracking-wider">' + ['Nombre y apellidos', 'Tipo de equipo', 'Marca', 'Modelo', 'RAM', 'Procesador', 'Almacenamiento', 'Serial', 'Estado', 'Observaciones', 'Foto PC'].map(h => '<th class="p-3 whitespace-nowrap">' + h + '</th>').join('') + '</tr></thead><tbody class="divide-y divide-slate-100">' + list.map(rowHTML).join('') + '</tbody></table></div>';
+    $id('invView').innerHTML = html; lucide.createIcons();
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#invView i[data-w]').forEach(b => b.style.width = b.dataset.w + '%')));
+}
+
+/* Modales */
+function modal(html) { const m = $id('eqModal'); m.firstElementChild.innerHTML = html; m.classList.remove('hidden'); lucide.createIcons(); }
+function closeModal2() { $id('eqModal').classList.add('hidden'); }
+function openFicha(id) {
+    const e = inventario.find(x => x.id === id); if (!e) return;
+    const s = salud(e), hist = (e.hist || []).slice().reverse();
+    const row = (k, v) => '<div><div class="text-[10px] text-slate-500 font-semibold">' + k + '</div><div class="text-sm font-semibold text-slate-800 break-words">' + (esc2(v) || '—') + '</div></div>';
+    modal('<div class="flex gap-4 items-start"><div class="w-28 h-28 rounded-2xl overflow-hidden flex-shrink-0">' + fotoHTML(e, 'w-28 h-28') + '</div><div class="flex-1 min-w-0"><div class="text-lg font-extrabold text-slate-800 truncate">' + esc2(e.nombre || 'Sin responsable') + '</div><div class="mono text-xs text-blue-800">' + esc2(e.hostname || e.serial) + '</div><div class="mt-2 flex gap-2 flex-wrap"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + EST_CLS[e.estado] + '">' + e.estado + '</span><span class="chip">' + sedeTxt(e.sede) + '</span></div><div class="mt-3"><div class="flex justify-between text-[10px] font-semibold text-slate-500 mb-1"><span>Salud del equipo</span><span>' + s + '%</span></div><div class="hbar"><i data-w="' + s + '" style="background:' + saludCol(s) + '"></i></div></div></div><button data-close class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-2" aria-label="Cerrar">×</button></div>' +
+        '<div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5">' + row('Tipo de equipo', e.tipoEq) + row('Marca', e.marca) + row('Modelo', e.modelo) + row('RAM', e.ram) + row('Procesador', e.cpu) + row('Almacenamiento', e.disco) + row('Serial', e.serial) + row('Hostname', e.hostname) + row('Último mantenimiento', ultima(e)) + '</div>' +
+        '<div class="mt-4"><div class="text-[10px] text-slate-500 font-semibold">Observaciones</div><div class="text-sm text-slate-700">' + (esc2(e.obs) || '—') + '</div></div>' +
+        (alertasDe(e).length ? '<div class="mt-4 space-y-1">' + alertasDe(e).map(a => '<div class="text-[11px] rounded-lg px-2.5 py-1.5 ' + (a.sev === 'red' ? 'bg-red-50 text-red-700' : a.sev === 'amber' ? 'bg-amber-50 text-amber-700' : 'bg-slate-50 text-slate-600') + '">' + esc2(a.txt) + '</div>').join('') + '</div>' : '') +
+        '<div class="mt-5 border-t border-slate-100 pt-4"><div class="text-xs font-bold text-slate-800 mb-2">Historial de mantenimientos</div><div class="space-y-2 max-h-40 overflow-y-auto pr-1">' + (hist.length ? hist.map(h => '<div class="flex gap-3 text-xs"><span class="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 flex-shrink-0"></span><div><b>' + esc2(h.fecha) + '</b> · ' + esc2(h.tipo || 'Revisión') + (h.cumpl != null && h.cumpl !== '' ? ' · checklist ' + h.cumpl + '%' : '') + '<div class="text-slate-500">' + esc2(h.tecnico) + (h.nota ? ' — ' + esc2(h.nota) : '') + '</div></div></div>').join('') : '<div class="text-xs text-slate-400">Sin mantenimientos registrados.</div>') + '</div>' +
+        '<form data-hist="' + e.id + '" class="mt-3 flex flex-col sm:flex-row gap-2"><input name="nota" placeholder="Nota (ej. cambio de pasta térmica)" class="flex-1 px-3 py-2 text-xs bg-slate-50 rounded-xl"><button class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl">Registrar mantenimiento hoy</button></form></div>' +
+        '<div class="mt-5 flex flex-wrap gap-2 justify-end"><button data-del="' + e.id + '" class="text-xs font-bold px-3 py-2 rounded-xl text-red-600 border border-red-200 hover:bg-red-50">Eliminar</button><button data-edit="' + e.id + '" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50">Editar</button><button data-prog="' + e.id + '" class="text-xs font-bold px-3 py-2 rounded-xl bg-amber-500 text-white hover:bg-amber-600">Programar mantenimiento</button></div>');
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#eqModal i[data-w]').forEach(b => b.style.width = b.dataset.w + '%')));
+}
+function openForm(id) {
+    const e = id ? inventario.find(x => x.id === id) : migrar({}); modalFoto = e.foto || '';
+    const inp = (n, l, v, ph, req) => '<label class="block text-xs font-semibold text-slate-700">' + l + (req ? ' *' : '') + '<input name="' + n + '" value="' + esc2(v) + '" placeholder="' + (ph || '') + '" ' + (req ? 'required' : '') + ' class="mt-1 w-full px-3 py-2 text-sm bg-slate-50 rounded-xl font-normal"></label>';
+    const sel = (n, l, opts, v, lab) => '<label class="block text-xs font-semibold text-slate-700">' + l + '<select name="' + n + '" class="mt-1 w-full px-3 py-2 text-sm bg-slate-50 rounded-xl font-normal"><option value="">Seleccione...</option>' + opts.map(o => '<option value="' + o + '"' + (o === v ? ' selected' : '') + '>' + (lab ? lab(o) : o) + '</option>').join('') + '</select></label>';
+    modal('<div class="flex justify-between items-center mb-4"><div class="text-lg font-extrabold text-slate-800">' + (id ? 'Editar equipo' : 'Nuevo equipo') + '</div><button data-close class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-2" aria-label="Cerrar">×</button></div>' +
+        '<form id="eqForm" data-id="' + (id || '') + '" class="grid grid-cols-1 sm:grid-cols-2 gap-3">' + inp('nombre', 'Nombre y apellidos', e.nombre, 'Ana Gómez', true) + sel('tipoEq', 'Tipo de equipo', TIPOS, e.tipoEq) + inp('marca', 'Marca', e.marca, 'Dell') + inp('modelo', 'Modelo', e.modelo, 'OptiPlex 3080') + inp('ram', 'RAM', e.ram, '16 GB') + inp('cpu', 'Procesador', e.cpu, 'Intel Core i5-10400') + inp('disco', 'Almacenamiento', e.disco, 'SSD 512 GB') + inp('serial', 'Serial / Placa', e.serial, 'SN-8923412', true) + inp('hostname', 'Hostname', e.hostname, 'FC-BOG-015') + sel('sede', 'Sede', SEDES, e.sede, sedeTxt) + sel('estado', 'Estado', ESTADOS, e.estado) +
+        '<label class="block text-xs font-semibold text-slate-700">Foto del PC<input type="file" id="eqFoto" accept="image/*" class="mt-1 block w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-emerald-100 file:text-emerald-800 file:font-semibold"></label>' +
+        '<label class="block text-xs font-semibold text-slate-700 sm:col-span-2">Observaciones<textarea name="obs" rows="2" class="mt-1 w-full px-3 py-2 text-sm bg-slate-50 rounded-xl font-normal resize-none">' + esc2(e.obs) + '</textarea></label>' +
+        '<div class="sm:col-span-2 flex justify-end gap-2"><button type="button" data-close class="text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-300">Cancelar</button><button class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl">Guardar equipo</button></div></form>');
+    $id('eqFoto').addEventListener('change', async ev => { modalFoto = ev.target.files[0] ? await thumbFrom(ev.target.files[0]) : modalFoto; });
+}
+function thumbFrom(file) {
+    return new Promise(res => {
+        const r = new FileReader();
+        r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 220 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.65)); }; im.onerror = () => res(''); im.src = r.result; };
+        r.onerror = () => res(''); r.readAsDataURL(file);
+    });
+}
+function saveForm(form) {
+    const fd = new FormData(form), rec = {}; fd.forEach((v, k) => rec[k] = String(v).trim());
+    const id = form.dataset.id;
+    if (id) { const e = inventario.find(x => x.id === id); Object.assign(e, rec); if (modalFoto) e.foto = modalFoto; }
+    else {
+        const dup = inventario.find(x => x.serial.toLowerCase() === rec.serial.toLowerCase());
+        if (dup) { Object.assign(dup, rec); if (modalFoto) dup.foto = modalFoto; } else inventario.unshift(migrar(Object.assign({ foto: modalFoto, estado: 'Bueno' }, rec)));
+    }
+    persist(); renderInv(); closeModal2(); showToast('Equipo guardado');
+}
+function programar(id, tipo) {
+    const e = inventario.find(x => x.id === id); if (!e) return;
+    closeModal2(); switchTab('tab-programados');
+    $id('progHostname').value = e.hostname || e.serial; $id('progUsuario').value = e.nombre; if (SEDES.includes(e.sede)) $id('progSede').value = e.sede; if (tipo) $id('progTipo').value = tipo;
+    setTimeout(() => $id('progFecha').focus(), 450); showToast('Equipo cargado. Elige la fecha');
+}
+
+/* Registro desde el checklist */
+function registerEquipo() {
+    const g = i => $id(i).value.trim(), partes = g('pcBrandModel').split(' ');
+    const tot = document.querySelectorAll('.checklist-input').length, done = document.querySelectorAll('.checklist-input:checked').length;
+    const rec = { serial: g('pcSerial'), hostname: g('pcHostname'), nombre: g('assignedUser'), sede: $id('sedeSelect').value, marca: partes.shift() || '', modelo: partes.join(' '), tipoEq: g('pcTipo'), ram: g('pcRam'), cpu: g('pcCpu'), disco: g('pcDisk'), estado: $id('pcGeneralStatus').value, obs: g('generalObservations') };
+    const entry = { fecha: hoyISO(), tipo: $id('tipoRevisionSelect').value, tecnico: g('inspectorName'), cumpl: Math.round(done / tot * 100), nota: rec.obs };
+    let e = inventario.find(x => x.serial.toLowerCase() === rec.serial.toLowerCase());
+    if (!e) { e = migrar({}); inventario.unshift(e); }
+    Object.keys(rec).forEach(k => { if (rec[k] !== '') e[k] = rec[k]; });
+    if (lastThumb) e.foto = lastThumb; e.hist.push(entry);
+    persist(); renderInv(); showToast('Equipo registrado en el inventario');
+}
+const _saveWB = saveWorkbook;
+saveWorkbook = async function (wb, f, m) { await _saveWB(wb, f, m); if (m && !$id('successModal').classList.contains('hidden')) registerEquipo(); };
+
+/* Importar y exportar con las columnas de tu Excel */
+async function importar(file) {
+    try {
+        const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' }), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+        const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+        const map = { nombreyapellidos: 'nombre', nombre: 'nombre', tipodeequipo: 'tipoEq', tipo: 'tipoEq', marca: 'marca', modelo: 'modelo', ram: 'ram', procesador: 'cpu', almacenamiento: 'disco', serial: 'serial', estado: 'estado', observaciones: 'obs', sede: 'sede', hostname: 'hostname' };
+        let nuevos = 0, act = 0, omit = 0;
+        rows.forEach(r => {
+            const rec = {}; Object.keys(r).forEach(k => { const f = map[norm(k)]; if (f && String(r[k]).trim() !== '') rec[f] = String(r[k]).trim(); });
+            if (!rec.serial && !rec.hostname) { omit++; return; }
+            rec.serial = rec.serial || rec.hostname;
+            const es = ESTADOS.find(x => norm(x) === norm(rec.estado || '')); rec.estado = es || 'Bueno';
+            if (rec.tipoEq) { const t = norm(rec.tipoEq); rec.tipoEq = /port|lap|note/.test(t) ? 'Portátil' : /escr|desk|torre|mesa/.test(t) ? 'Escritorio' : /all/.test(t) ? 'All-in-one' : /serv/.test(t) ? 'Servidor' : 'Otro'; }
+            if (rec.sede) { const sd = SEDES.find(x => norm(x) === norm(rec.sede)); if (sd) rec.sede = sd; }
+            const e = inventario.find(x => x.serial.toLowerCase() === rec.serial.toLowerCase());
+            if (e) { Object.assign(e, rec); act++; } else { inventario.push(migrar(rec)); nuevos++; }
+        });
+        persist(); renderInv(); showToast(nuevos + ' nuevos, ' + act + ' actualizados' + (omit ? ', ' + omit + ' sin serial omitidos' : ''));
+    } catch (e) { showToast('No se pudo leer ese archivo'); }
+}
+function exportar() {
+    if (!inventario.length) return showToast('No hay equipos para exportar');
+    const rows = [['NOMBRE Y APELLIDOS', 'TIPO DE EQUIPO', 'MARCA', 'MODELO', 'RAM', 'PROCESADOR', 'ALMACENAMIENTO', 'SERIAL', 'ESTADO', 'OBSERVACIONES', 'FOTO PC', 'HOSTNAME', 'SEDE', 'ÚLTIMO MANTENIMIENTO', 'SALUD']];
+    inventario.forEach(e => rows.push([e.nombre, e.tipoEq, e.marca, e.modelo, e.ram, e.cpu, e.disco, e.serial, e.estado, e.obs, e.foto ? 'Sí' : 'No', e.hostname, sedeTxt(e.sede), ultima(e) || 'Sin registro', salud(e) + '%']));
+    const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [26, 16, 14, 18, 10, 24, 18, 18, 12, 40, 10, 16, 14, 20, 8].map(w => ({ wch: w }));
+    XLSX.utils.book_append_sheet(wb, ws, 'Inventario'); saveWorkbook(wb, 'Inventario_TIC_' + hoyISO() + '.xlsx', false);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.body.insertAdjacentHTML('beforeend', '<div id="eqModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" style="animation:fade .2s"><div class="bg-white rounded-2xl p-5 sm:p-6 w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl guide-open"></div></div>');
+    $id('eqModal').addEventListener('click', ev => {
+        const t = ev.target;
+        if (t === $id('eqModal') || t.closest('[data-close]')) return closeModal2();
+        const ed = t.closest('[data-edit]'), pr = t.closest('[data-prog]'), de = t.closest('[data-del]');
+        if (ed) openForm(ed.dataset.edit);
+        else if (pr) programar(pr.dataset.prog, '');
+        else if (de) {
+            if (de.dataset.armed !== '1') { de.dataset.armed = '1'; de.textContent = '¿Seguro? Pulsa otra vez'; setTimeout(() => { if (de.isConnected) { de.dataset.armed = ''; de.textContent = 'Eliminar'; } }, 2500); return; }
+            inventario = inventario.filter(x => x.id !== de.dataset.del); persist(); renderInv(); closeModal2(); showToast('Equipo eliminado');
+        }
+    });
+    $id('eqModal').addEventListener('submit', ev => {
+        ev.preventDefault(); const f = ev.target;
+        if (f.id === 'eqForm') return saveForm(f);
+        if (f.dataset.hist) { const e = inventario.find(x => x.id === f.dataset.hist); e.hist.push({ fecha: hoyISO(), tipo: 'Mantenimiento registrado', tecnico: ($id('inspectorName').value || '').trim(), nota: f.nota.value.trim() }); persist(); renderInv(); openFicha(e.id); showToast('Mantenimiento registrado'); }
+    });
+    addEventListener('keydown', ev => { if (ev.key === 'Escape') closeModal2(); });
+    $id('evidencePhoto').addEventListener('change', async ev => { lastThumb = ev.target.files[0] ? await thumbFrom(ev.target.files[0]) : ''; });
+    ['invSearch', 'invFiltro', 'invEstado'].forEach(i => $id(i).addEventListener('input', renderInv));
+    $id('vwCards').onclick = () => { invView = 'cards'; store('fc_inv_view', invView); renderInv(); };
+    $id('vwTable').onclick = () => { invView = 'table'; store('fc_inv_view', invView); renderInv(); };
+    $id('invBtnNew').onclick = () => openForm(null);
+    $id('invBtnExport').onclick = exportar;
+    $id('invBtnImport').onclick = () => $id('invImport').click();
+    $id('invImport').addEventListener('change', ev => { if (ev.target.files[0]) importar(ev.target.files[0]); ev.target.value = ''; });
+    $id('tab-inventario').addEventListener('click', ev => {
+        const pr = ev.target.closest('[data-prog]'), op = ev.target.closest('[data-open]');
+        if (pr) programar(pr.dataset.prog, pr.dataset.tipo); else if (op) openFicha(op.dataset.open);
+    });
+    renderInv();
+});
+
+</script>
 </body>
 </html>
